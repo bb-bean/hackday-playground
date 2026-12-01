@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Fridge to Dinner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday: a kitchen tool used one-handed at 6pm
+   IDEA a recipe card pulled from your own shelf, credited to book and page
+   PICTURE the working flow itself: photo, ingredient chips, then the recipe card
+   COLOUR warm paper ground, herb green lead, paprika for what's missing or needs a look
+   TYPE system sans, heavy titles
+   LAYOUT one centred column of 560px on every width; card and swaps stay in view */
+:root{color-scheme:light dark;
+  --bg:light-dark(#faf7f2,#171614);--surface:light-dark(#ffffff,#22211e);--ink:light-dark(#22201c,#f1ede6);
+  --muted:light-dark(#6b665d,#a8a196);--accent:light-dark(#2f6b4f,#6fb38f);--accent-ink:light-dark(#ffffff,#10140f);
+  --warn:light-dark(#b3541e,#e58a55);--border:light-dark(#e4ded3,#36332e);--chip:light-dark(#eef3ef,#263129);--warn-bg:light-dark(#fbefe7,#2e231c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;margin:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 8px}
+h1{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:1.25rem;margin:0 0 4px}
+h3{font-size:1rem;margin:24px 0 8px;color:var(--muted)}
+h4{margin:0 0 6px;font-size:.85rem;color:var(--muted)}
+.tonight{display:grid;gap:8px;margin:0 0 16px}
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tlbl{font-size:.85rem;color:var(--muted);width:100%}
+.tog{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;min-height:36px}
+#people .tog[aria-pressed=false]{text-decoration:line-through}
+.tog[aria-pressed=true]{background:var(--chip);color:var(--ink);border-color:var(--accent);text-decoration:none}
+.tog small{color:var(--muted);font-size:.8rem}
+.muted{color:var(--muted);margin:0 0 16px}
+.step{padding:16px 0 8px;border-top:1px solid var(--border)}
+.big{display:block;width:100%;padding:16px;margin:12px 0;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;text-align:center;cursor:pointer}
+.big:disabled{opacity:.55;cursor:wait}
+.linkish{background:none;border:0;padding:12px 0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+.preview{width:100%;border-radius:12px;margin-top:8px;max-height:240px;object-fit:cover}
+.status{color:var(--muted)}
+.status.error{color:var(--warn)}
+.chips{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--chip);border-radius:999px;font-size:.95rem}
+.chip .nm{padding:8px 0 8px 12px}
+.chip button.nm{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.chip .x{background:none;border:0;color:var(--muted);font:inherit;font-size:1.1rem;padding:6px 12px 6px 8px;cursor:pointer;min-height:36px}
+.dot,.chip.unsure .nm::before{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:6px;vertical-align:middle;content:""}
+.chip.unsure{border-style:dashed;border-color:var(--warn)}
+.add{display:flex;gap:8px}
+.add input{flex:1;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink)}
+.add button{padding:10px 16px;font:inherit;border-radius:10px;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;transition:opacity .2s}
+.card.stale{opacity:.55}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:4px}
+.source{margin:0 0 12px;color:var(--muted)}
+.source strong{color:var(--ink)}
+.why{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--chip);border-radius:6px}
+.heads{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:6px}
+.stale-note{margin:0 0 12px;padding:10px 12px;border:1px solid var(--warn);border-radius:10px;background:var(--warn-bg)}
+.stale-note .linkish{padding:0 0 0 4px}
+.lists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.lists ul,.changes ul{margin:0;padding-left:18px}
+.missing li{color:var(--warn)}
+.meta{margin:12px 0 0;color:var(--muted);font-size:.9rem}
+.swaps,.changes{margin:0 0 16px}
+.swap-row{display:flex;flex-wrap:wrap;gap:8px}
+.swap{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:8px 12px;font:inherit;font-size:.95rem;cursor:pointer;text-align:left}
+.swap[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.swap small{display:block;font-size:.8rem;color:var(--warn)}
+.swap[aria-pressed=true] small{color:inherit}
+.alts{display:grid;gap:8px}
+.alt{text-align:left;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
+.alt strong{display:block}
+.alt span{color:var(--muted);font-size:.9rem}
+.alt .w{display:block;color:var(--warn)}
+.note{color:var(--muted);font-size:.8rem;margin:32px 0 24px}
+.add-shop{width:100%;margin:12px 0 0;padding:12px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.add-shop:disabled{border-color:var(--border);color:var(--muted);cursor:default}
+.add-shop.on{background:var(--chip)}
+.skel{margin-top:4px}
+.bar{height:14px;border-radius:6px;background:var(--chip);margin:10px 0;animation:pulse 1.4s ease-in-out infinite}
+.bar.t{height:22px;width:70%}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}.card{transition:none}}
+.shopbox summary{cursor:pointer;padding:6px 0;min-height:44px}
+.shopbox summary b{font-size:1.25rem}
+.shop{list-style:none;padding:0;margin:8px 0 12px}
+.shop li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.shop label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:32px}
+.shop input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.shop .for{display:block;color:var(--muted);font-size:.85rem}
+.shop .done .name{text-decoration:line-through;color:var(--muted)}
+.shop .x{background:none;border:0;color:var(--muted);font:inherit;font-size:1.3rem;padding:4px 8px;cursor:pointer}
+.small{font-size:.9rem}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.rate .lbl{font-size:.85rem;color:var(--muted);margin-right:2px}
+.hist{list-style:none;padding:0;margin:8px 0 12px}
+.hist li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.hist .body{flex:1}
+.hist .for{display:block;color:var(--muted);font-size:.85rem}
+.hist .rate{margin-top:6px}
+.hist .x{background:none;border:0;color:var(--muted);font:inherit;font-size:1.3rem;padding:4px 8px;cursor:pointer}
+.tag{color:var(--accent);font-weight:600}
+</style>
+
+<div class="wrap">
+  <h1>Fridge to Dinner</h1>
+  <div class="tonight">
+    <div class="trow" role="group" aria-labelledby="who-lbl"><span id="who-lbl" class="tlbl">Eating tonight</span><span id="people" style="display:contents"></span></div>
+    <div class="trow" role="group" aria-labelledby="time-lbl"><span id="time-lbl" class="tlbl">Time to cook</span><span id="times" style="display:contents"></span></div>
+  </div>
+
+  <section id="step-photo" class="step">
+    <h2>What's in the fridge?</h2>
+    <p id="photo-hint" class="muted">Open the fridge and take one photo.</p>
+    <input id="photo" class="vh" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" tabindex="-1" aria-hidden="true">
+    <button id="photo-btn" type="button" class="big">Take a fridge photo</button>
+    <button id="type-btn" type="button" class="linkish">Or type what you have</button>
+    <p id="undo-row" class="status" hidden>Cleared. <button id="undo-btn" type="button" class="linkish">Undo</button></p>
+    <img id="preview" class="preview" alt="Your fridge photo" hidden>
+    <p id="photo-status" class="status" role="status" hidden></p>
+  </section>
+
+  <section id="step-ingredients" class="step" hidden>
+    <h2 id="ing-title">Here's what I found</h2>
+    <p id="ing-hint" class="muted">Tap a dotted item to confirm it, or × to remove anything I misread.</p>
+    <ul id="chips" class="chips"></ul>
+    <form id="add-form" class="add">
+      <input id="add-input" type="text" placeholder="Add something I missed" autocomplete="off" aria-label="Add an ingredient">
+      <button type="submit">Add</button>
+    </form>
+    <button id="pick-btn" type="button" class="big">Pick tonight's dinner</button>
+    <p id="pick-status" class="status" role="status" hidden></p>
+    <div id="pick-wait" class="card skel" hidden aria-hidden="true"><div class="bar t"></div><div class="bar" style="width:45%"></div><div class="bar"></div><div class="bar" style="width:80%"></div></div>
+  </section>
+
+  <section id="step-result" class="step" hidden>
+    <h2>Tonight</h2>
+    <p id="stale" class="stale-note" hidden>You changed tonight's details since this pick.<button id="repick" type="button" class="linkish">Pick again</button></p>
+    <article id="pick" class="card"></article>
+    <h3 id="alt-heading">Or try</h3>
+    <div id="alternatives" class="alts"></div>
+    <button id="restart" type="button" class="linkish">Start again</button>
+  </section>
+
+  <details id="step-shop" class="step shopbox">
+    <summary><b>Shopping list</b> <span id="shop-count" class="muted small"></span></summary>
+    <p id="shop-status" class="muted small" hidden></p>
+    <ul id="shop" class="shop"></ul>
+    <form id="shop-form" class="add">
+      <input id="shop-input" type="text" placeholder="Add an item" autocomplete="off" aria-label="Add a shopping item">
+      <button type="submit">Add</button>
+    </form>
+    <button id="shop-clear" type="button" class="linkish" hidden>Clear ticked items</button>
+  </details>
+
+  <details id="step-history" class="step shopbox">
+    <summary><b>Recent dinners</b> <span id="hist-count" class="muted small"></span></summary>
+    <p class="muted small">What you've cooked in the last 30 days. Picks avoid anything from the last 10 days, favour what you loved, and never suggest a "Not again".</p>
+    <ul id="hist" class="hist"></ul>
+  </details>
+
+  <p class="note">Runs on your own Claude account: each photo and pick uses some of your Claude usage, and a pick starts quietly after each photo so it's ready sooner. Demo data: the family is made up, and the recipe titles and page numbers are made up and not checked against the books.</p>
+</div>
+
+<script>
+{
+const HOUSEHOLD = {"name":"The sample family","members":[{"name":"Alex","role":"adult","allergies":[],"dislikes":[]},{"name":"Sam","role":"adult","allergies":[],"dislikes":["mushrooms"]},{"name":"Maya","role":"child","age":9,"allergies":["nuts"],"dislikes":[]},{"name":"Leo","role":"child","age":6,"allergies":[],"dislikes":["very spicy food"]}],"usual_time_mins":60,"store_cupboard":["olive oil","vegetable oil","salt","black pepper","rice","pasta","plain flour","tinned tomatoes","tinned chickpeas","chicken stock cubes","soy sauce","honey","garlic","onions","cumin","smoked paprika","chilli flakes","dried oregano"]};
+const LIBRARY = {"_note":"SAMPLE DATA for the hackday demo. Recipe titles and page numbers are made up and have not been checked against the real books.","books":[{"id":"roasting-tin","title":"The Roasting Tin","writer":"Rukmini Iyer"},{"id":"green-roasting-tin","title":"The Green Roasting Tin","writer":"Rukmini Iyer"},{"id":"quick-roasting-tin","title":"The Quick Roasting Tin","writer":"Rukmini Iyer"},{"id":"roasting-tin-world","title":"The Roasting Tin Around the World","writer":"Rukmini Iyer"},{"id":"real-fast-food","title":"Real Fast Food","writer":"Nigel Slater"},{"id":"nigella-express","title":"Nigella Express","writer":"Nigella Lawson"},{"id":"good-life","title":"Cook Your Way to the Good Life","writer":"Jamie Oliver"},{"id":"simple","title":"Ottolenghi SIMPLE","writer":"Yotam Ottolenghi"}],"recipes":[{"id":"rt-01","book":"roasting-tin","page":34,"title":"Lemon and garlic chicken thighs with new potatoes","time_mins":50,"key_ingredients":["chicken thighs","new potatoes","lemon","garlic","thyme"],"allergens":[]},{"id":"rt-02","book":"roasting-tin","page":58,"title":"Sausages with red onions, peppers and fennel seeds","time_mins":45,"key_ingredients":["sausages","red onions","peppers","fennel seeds"],"allergens":["gluten"]},{"id":"rt-03","book":"roasting-tin","page":92,"title":"Salmon with chilli, ginger and greens","time_mins":25,"key_ingredients":["salmon fillets","ginger","chilli","pak choi","soy sauce"],"allergens":["fish","soy"]},{"id":"rt-04","book":"roasting-tin","page":120,"title":"Pesto chicken with cherry tomatoes and mozzarella","time_mins":35,"key_ingredients":["chicken breasts","pesto","cherry tomatoes","mozzarella"],"allergens":["nuts","dairy"]},{"id":"grt-01","book":"green-roasting-tin","page":26,"title":"Roast squash, feta and spinach with chickpeas","time_mins":45,"key_ingredients":["butternut squash","feta","spinach","chickpeas"],"allergens":["dairy"]},{"id":"grt-02","book":"green-roasting-tin","page":64,"title":"Mushroom, leek and thyme gratin","time_mins":55,"key_ingredients":["mushrooms","leeks","cream","thyme","gruyère"],"allergens":["dairy"]},{"id":"grt-03","book":"green-roasting-tin","page":88,"title":"Tofu, broccoli and sesame traybake","time_mins":35,"key_ingredients":["firm tofu","broccoli","sesame seeds","soy sauce","honey"],"allergens":["soy","sesame"]},{"id":"grt-04","book":"green-roasting-tin","page":142,"title":"Halloumi with peppers, courgettes and harissa","time_mins":40,"key_ingredients":["halloumi","peppers","courgettes","harissa"],"allergens":["dairy"]},{"id":"qrt-01","book":"quick-roasting-tin","page":22,"title":"Spinach, ricotta and tomato pasta bake","time_mins":30,"key_ingredients":["pasta","spinach","ricotta","cherry tomatoes","parmesan"],"allergens":["gluten","dairy"]},{"id":"qrt-02","book":"quick-roasting-tin","page":48,"title":"Cod with chorizo, butter beans and spinach","time_mins":25,"key_ingredients":["cod","chorizo","butter beans","spinach"],"allergens":["fish"]},{"id":"qrt-03","book":"quick-roasting-tin","page":76,"title":"Chicken fajita traybake","time_mins":30,"key_ingredients":["chicken breasts","peppers","red onions","tortillas","soured cream"],"allergens":["gluten","dairy"]},{"id":"qrt-04","book":"quick-roasting-tin","page":104,"title":"Gnocchi with sausage, kale and cherry tomatoes","time_mins":30,"key_ingredients":["gnocchi","sausages","kale","cherry tomatoes"],"allergens":["gluten"]},{"id":"rtw-01","book":"roasting-tin-world","page":40,"title":"Chicken shawarma with yoghurt and flatbreads","time_mins":45,"key_ingredients":["chicken thighs","yoghurt","cumin","flatbreads","cucumber"],"allergens":["dairy","gluten"]},{"id":"rtw-02","book":"roasting-tin-world","page":96,"title":"Thai green salmon with green beans","time_mins":30,"key_ingredients":["salmon fillets","green curry paste","coconut milk","green beans"],"allergens":["fish"]},{"id":"rtw-03","book":"roasting-tin-world","page":150,"title":"Satay chicken with peanut sauce and cucumber","time_mins":35,"key_ingredients":["chicken thighs","peanut butter","soy sauce","lime","cucumber"],"allergens":["nuts","soy"]},{"id":"rff-01","book":"real-fast-food","page":31,"title":"Spaghetti with garlic, chilli and parsley","time_mins":15,"key_ingredients":["spaghetti","garlic","chilli","parsley","olive oil"],"allergens":["gluten"]},{"id":"rff-02","book":"real-fast-food","page":74,"title":"Eggs baked with spinach and cream","time_mins":20,"key_ingredients":["eggs","spinach","double cream","nutmeg"],"allergens":["eggs","dairy"]},{"id":"rff-03","book":"real-fast-food","page":118,"title":"Pork chops with mustard and cream","time_mins":25,"key_ingredients":["pork chops","dijon mustard","double cream"],"allergens":["dairy","mustard"]},{"id":"rff-04","book":"real-fast-food","page":162,"title":"Mushrooms on toast with tarragon","time_mins":15,"key_ingredients":["mushrooms","bread","butter","tarragon"],"allergens":["gluten","dairy"]},{"id":"nx-01","book":"nigella-express","page":18,"title":"Chicken with chorizo and peppers","time_mins":40,"key_ingredients":["chicken thighs","chorizo","peppers","red onions"],"allergens":[]},{"id":"nx-02","book":"nigella-express","page":52,"title":"Linguine with lemon, garlic and prawns","time_mins":20,"key_ingredients":["linguine","prawns","lemon","garlic","chilli"],"allergens":["gluten","shellfish"]},{"id":"nx-03","book":"nigella-express","page":98,"title":"Golden chicken nuggets with sweetcorn","time_mins":25,"key_ingredients":["chicken breasts","breadcrumbs","eggs","sweetcorn"],"allergens":["gluten","eggs"]},{"id":"nx-04","book":"nigella-express","page":140,"title":"Pasta with pesto, potatoes and green beans","time_mins":25,"key_ingredients":["pasta","pesto","potatoes","green beans"],"allergens":["gluten","nuts","dairy"]},{"id":"gl-01","book":"good-life","page":44,"title":"Veg-packed chicken and rice one-pot","time_mins":40,"key_ingredients":["chicken thighs","rice","peppers","peas","spinach"],"allergens":[]},{"id":"gl-02","book":"good-life","page":86,"title":"Speedy salmon with herby new potatoes and greens","time_mins":30,"key_ingredients":["salmon fillets","new potatoes","broccoli","mint","lemon"],"allergens":["fish"]},{"id":"gl-03","book":"good-life","page":132,"title":"Sweet potato and black bean chilli","time_mins":45,"key_ingredients":["sweet potatoes","black beans","tinned tomatoes","peppers","cumin"],"allergens":[]},{"id":"gl-04","book":"good-life","page":178,"title":"Turkey meatballs in tomato sauce with spaghetti","time_mins":40,"key_ingredients":["turkey mince","spaghetti","tinned tomatoes","basil","parmesan"],"allergens":["gluten","dairy"]},{"id":"sm-01","book":"simple","page":60,"title":"Roasted cauliflower with yoghurt and herbs","time_mins":40,"key_ingredients":["cauliflower","yoghurt","coriander","lemon"],"allergens":["dairy"]},{"id":"sm-02","book":"simple","page":112,"title":"Braised eggs with leek and za'atar","time_mins":30,"key_ingredients":["eggs","leeks","spinach","feta","za'atar"],"allergens":["eggs","dairy","sesame"]},{"id":"sm-03","book":"simple","page":168,"title":"Pasta with yoghurt, peas and chilli","time_mins":25,"key_ingredients":["pasta","yoghurt","peas","chilli","pine nuts"],"allergens":["gluten","dairy","nuts"]},{"id":"sm-04","book":"simple","page":214,"title":"Chicken with miso, ginger and lime","time_mins":45,"key_ingredients":["chicken thighs","miso","ginger","lime","spring onions"],"allergens":["soy"]},{"id":"sm-05","book":"simple","page":246,"title":"Lemony salmon with cherry tomatoes and spinach","time_mins":25,"key_ingredients":["salmon fillets","cherry tomatoes","spinach","lemon","dill"],"allergens":["fish"]}]};
+
+// ---------- allergen keywords (for free text Claude writes, like swaps) ----------
+// Deliberately cautious: a false alarm hides a swap, a miss could hurt someone.
+const KEYWORDS = {
+  nuts: ["nut", "almond", "cashew", "peanut", "pistachio", "hazelnut", "walnut", "pecan", "macadamia", "brazil", "pesto", "satay", "praline", "marzipan", "frangipane", "gianduja", "nougat", "dukkah", "romesco"],
+  dairy: ["milk", "cheese", "butter", "cream", "yoghurt", "yogurt", "ghee", "feta", "halloumi", "mozzarella", "parmesan", "ricotta", "paneer", "crème", "creme"],
+  gluten: ["wheat", "flour", "bread", "pasta", "spaghetti", "linguine", "noodle", "couscous", "barley", "rye", "gnocchi", "tortilla", "breadcrumb", "panko", "seitan"],
+  eggs: ["egg", "mayonnaise", "mayo", "aioli"],
+  fish: ["fish", "salmon", "cod", "tuna", "haddock", "mackerel", "anchovy", "anchovies", "sardine", "trout", "worcestershire"],
+  shellfish: ["prawn", "shrimp", "crab", "lobster", "mussel", "clam", "scallop", "squid", "oyster"],
+  soy: ["soy", "soya", "tofu", "tempeh", "edamame", "miso"],
+  sesame: ["sesame", "tahini", "za'atar", "zaatar", "halva"],
+  mustard: ["mustard"],
+};
+const NOT_ALLERGENS = ["nutmeg", "butternut", "coconut", "water chestnut", "chestnut mushroom", "cream of tartar", "peanut-free", "nut-free", "dairy-free", "gluten-free", "egg-free", "buttermilk substitute"];
+function allergensIn(text, allergies) {
+  let t = ` ${String(text).toLowerCase()} `;
+  for (const safe of NOT_ALLERGENS) t = t.split(safe).join(" ");
+  return allergies.filter((a) => (KEYWORDS[a] ?? [a]).some((k) => t.includes(k)));
+}
+
+// ---------- ingredient matching: decides "You have" / "You need" in code ----------
+const QUALIFIERS = new Set(["tinned", "canned", "fresh", "dried", "frozen", "red", "white", "brown", "yellow", "green", "new", "baby", "large", "small", "free-range", "free", "range", "chopped", "plain", "firm", "extra", "virgin", "cooked", "unsalted", "salted", "cherry", "plum", "vine", "fillet", "boneless", "skinless", "organic", "whole", "of", "pack", "bunch", "bag"]);
+const sing = (w) => w.length <= 3 || w.endsWith("ss") ? w : w.endsWith("oes") ? w.slice(0, -2) : w.endsWith("ies") ? w.slice(0, -3) + "y" : w.endsWith("s") ? w.slice(0, -1) : w;
+const words = (s) => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z' ]+/g, " ").split(/\s+/).filter(Boolean).map(sing);
+const keyOfIng = (s) => words(s).join(" ");
+const GROUPS = [
+  ["chicken thigh", "chicken breast", "chicken", "chicken leg", "chicken drumstick"],
+  ["pasta", "spaghetti", "linguine", "penne", "fusilli", "rigatoni", "tagliatelle"],
+  ["tinned tomato", "chopped tomato", "passata", "canned tomato"],
+  ["double cream", "cream", "single cream", "whipping cream"],
+  ["yoghurt", "yogurt", "greek yoghurt", "natural yoghurt"],
+  ["flatbread", "pitta", "pitta bread", "wrap", "tortilla"],
+  ["spring onion", "scallion"], ["coriander", "cilantro"], ["courgette", "zucchini"],
+  ["prawn", "shrimp"], ["chilli", "red chilli", "green chilli", "chili"],
+].map((g) => g.map(keyOfIng));
+function sameIngredient(a, b) {
+  const ka = keyOfIng(a), kb = keyOfIng(b);
+  if (!ka || !kb) return false;
+  if (ka === kb) return true;
+  if (GROUPS.some((g) => g.includes(ka) && g.includes(kb))) return true;
+  let s = ka.split(" "), l = kb.split(" ");
+  if (s.length > l.length) [s, l] = [l, s];
+  for (let i = 0; i + s.length <= l.length; i++) {
+    if (s.every((w, j) => l[i + j] === w)) {
+      const extra = [...l.slice(0, i), ...l.slice(i + s.length)];
+      if (extra.every((w) => QUALIFIERS.has(w))) return true;
+    }
+  }
+  return false;
+}
+const inPool = (ing, pool) => pool.some((p) => sameIngredient(ing, p));
+
+// ---------- dislikes: flagged in code, not left to the model ----------
+const DISLIKE_KEYWORDS = { "very spicy food": ["chilli", "chili", "harissa", "jalapeno", "cayenne", "sriracha", "hot sauce", "curry paste", "gochujang", "scotch bonnet"] };
+function dislikeHits(text, members) {
+  const t = ` ${words(text).join(" ")} `;
+  const hits = [];
+  for (const m of members) for (const d of m.dislikes) {
+    const kws = (DISLIKE_KEYWORDS[d] ?? [d]).map(keyOfIng).filter(Boolean);
+    if (kws.some((k) => t.includes(` ${k}`))) hits.push(`${m.name} won't eat ${d}`);
+  }
+  return hits;
+}
+
+const $ = (id) => document.getElementById(id);
+const booksById = Object.fromEntries(LIBRARY.books.map((b) => [b.id, b]));
+const withBook = (r) => ({ ...r, book_title: booksById[r.book].title, writer: booksById[r.book].writer });
+
+const state = {
+  ingredients: [], result: null, activeSwaps: new Set(), sample: null, canImages: false,
+  people: new Set(HOUSEHOLD.members.map((m) => m.name)), time: HOUSEHOLD.usual_time_mins,
+  shop: [], shopCol: null, cooked: [], cookedCol: null,
+  scanId: 0, prefetch: null, undo: null, previewUrl: null, stale: false,
+};
+const tonightMembers = () => HOUSEHOLD.members.filter((m) => state.people.has(m.name));
+const allergiesOf = (members) => [...new Set(members.flatMap((m) => m.allergies))];
+const fridgeNames = () => state.ingredients.map((i) => i.name);
+const pool = () => [...fridgeNames(), ...HOUSEHOLD.store_cupboard];
+
+// ---------- helpers ----------
+function show(id, on = true) { $(id).hidden = !on; }
+function setStatus(id, text, isError = false) {
+  const n = $(id); n.textContent = text; n.classList.toggle("error", isError); n.hidden = !text;
+}
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+// Re-rendering replaces buttons; put keyboard focus back on the one that had it.
+function keepFocus(fn) {
+  const fk = document.activeElement?.dataset?.fk;
+  fn();
+  if (fk) document.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true });
+}
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function rotate(id, msgs) {
+  let i = 0; setStatus(id, msgs[0]);
+  const t = setInterval(() => { i = (i + 1) % msgs.length; setStatus(id, msgs[i]); }, 4000);
+  return () => clearInterval(t);
+}
+
+function errorCopy(e, step) {
+  switch (e?.code) {
+    case "not_granted": return "Claude isn't allowed for this page, so I can't read photos or pick dinner here.";
+    case "sampling_disabled": return "Claude isn't available on this account.";
+    case "rate_limited": return e.reason === "usage_limit" ? "You've reached your Claude usage limit. Try again later." : "Too many requests right now. Wait a moment and try again.";
+    case "session_expired": return "Sign in to Claude again, then try again.";
+    case "image_rejected": return "That photo couldn't be read. Try a JPEG or PNG photo.";
+    case "images_unavailable": return "Photos can't be sent from here. Type what you have instead.";
+    case "refused": return step === "photo" ? "Claude declined that photo. Try a different one, or type what you have." : "Claude declined to pick from that list. Change an ingredient and try again.";
+    case "invalid_json": case "empty_completion": return step === "photo" ? "I couldn't make sense of that photo. Try again." : "The pick came back garbled. Try again.";
+    default: return "Something went wrong reaching Claude. Try again.";
+  }
+}
+
+// ---------- tonight: who's eating and how long ----------
+function renderTonight() {
+  $("people").replaceChildren(...HOUSEHOLD.members.map((m) => {
+    const notes = [...m.allergies.map((a) => `${a === "nuts" ? "nut" : a} allergy`), ...m.dislikes.map((d) => `no ${d}`)];
+    const on = state.people.has(m.name);
+    return el("button", {
+      type: "button", class: "tog", "aria-pressed": String(on), "data-fk": `p-${m.name}`,
+      "aria-label": `${m.name}${notes.length ? ", " + notes.join(", ") : ""}: ${on ? "eating" : "not eating"} tonight`,
+      onclick: () => {
+        if (on && state.people.size === 1) return;
+        on ? state.people.delete(m.name) : state.people.add(m.name);
+        keepFocus(renderTonight); changed();
+      },
+    }, m.name, notes.length ? el("small", {}, ` · ${notes.join(", ")}`) : null);
+  }));
+  $("times").replaceChildren(...[20, 40, 60].map((t) => el("button", {
+    type: "button", class: "tog", "aria-pressed": String(state.time === t), "data-fk": `t-${t}`,
+    onclick: () => { state.time = t; keepFocus(renderTonight); changed(); },
+  }, `${t} min`)));
+}
+
+// Anything that changes what tonight's pick should be.
+const tonightKey = () => JSON.stringify({ i: fridgeNames().slice().sort(), p: [...state.people].sort(), t: state.time });
+function changed() {
+  if (!state.result) return;
+  state.stale = tonightKey() !== state.result.key;
+  show("stale", state.stale);
+  $("pick").classList.toggle("stale", state.stale);
+  keepFocus(() => renderPick(state.result.pick));
+}
+
+// ---------- step 1: photo ----------
+function openIngredients(title) {
+  $("ing-title").textContent = title;
+  renderChips();
+  show("step-ingredients");
+  $("step-ingredients").scrollIntoView({ behavior: "smooth" });
+}
+function clearUndo() {
+  if (state.undo?.previewUrl && state.undo.previewUrl !== state.previewUrl) URL.revokeObjectURL(state.undo.previewUrl);
+  state.undo = null; show("undo-row", false);
+}
+
+$("type-btn").addEventListener("click", () => {
+  clearUndo();
+  show("step-result", false); state.result = null;
+  openIngredients("What do you have?");
+  $("add-input").focus();
+});
+$("photo-btn").addEventListener("click", () => $("photo").click());
+
+$("photo").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file || !state.sample) return;
+  clearUndo();
+  const id = ++state.scanId;
+  show("step-ingredients", false); show("step-result", false); state.result = null; state.prefetch = null;
+  if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+  state.previewUrl = URL.createObjectURL(file);
+  $("preview").src = state.previewUrl; show("preview");
+  const btn = $("photo-btn"); btn.disabled = true; btn.textContent = "Reading your photo…";
+  const stop = rotate("photo-status", ["Looking in your fridge…", "Reading the labels…", "Checking the back of the shelves…", "Nearly there. This can take up to a minute."]);
+  try {
+    const out = await state.sample.json(
+      "This is a photo of the inside of a home fridge. List the food ingredients you can see that could be used to cook dinner. " +
+      "Use plain, generic, lowercase names (\"cheddar\", \"spinach\", \"chicken thighs\"), not brands. Skip drinks, and skip condiments unless they're useful for cooking. " +
+      "Mark an item \"low\" confidence if it is partly hidden, in a tub, or in packaging you can't read.\n\n" +
+      'Reply with only JSON: {"ingredients":[{"name":"spinach","confidence":"high"}]}',
+      { images: [file], effort: "low" }
+    );
+    if (id !== state.scanId) return;
+    stop();
+    const items = Array.isArray(out?.ingredients) ? out.ingredients : [];
+    const seen = new Set();
+    state.ingredients = items
+      .filter((i) => typeof i?.name === "string" && i.name.trim())
+      .map((i) => ({ name: i.name.trim().toLowerCase(), unsure: i.confidence === "low" }))
+      .filter((i) => !seen.has(i.name) && seen.add(i.name));
+    setStatus("photo-status", state.ingredients.length ? "" : "I couldn't spot any food. Add what you have below.");
+    openIngredients("Here's what I found");
+    if (state.ingredients.length) state.prefetch = { ...startPick(), pre: true };
+  } catch (err) {
+    if (id !== state.scanId) return;
+    stop();
+    setStatus("photo-status", errorCopy(err, "photo"), true);
+  } finally {
+    if (id === state.scanId) { btn.disabled = false; btn.textContent = "Take a fridge photo"; }
+  }
+});
+
+// ---------- step 2: ingredients ----------
+function renderChips() {
+  $("chips").replaceChildren(...state.ingredients.map((it, i) => el("li", { class: `chip${it.unsure ? " unsure" : ""}` },
+    it.unsure
+      ? el("button", { type: "button", class: "nm", "data-fk": `c-${it.name}`, "aria-label": `Not sure about ${it.name}. Tap to confirm it`,
+          onclick: () => { it.unsure = false; renderChips(); $("chips").querySelector(`[data-fk="${CSS.escape("x-" + it.name)}"]`)?.focus(); } }, it.name)
+      : el("span", { class: "nm" }, it.name),
+    el("button", { type: "button", class: "x", "data-fk": `x-${it.name}`, "aria-label": `Remove ${it.name}`,
+      onclick: () => {
+        state.ingredients.splice(i, 1); renderChips(); changed();
+        const next = state.ingredients[Math.min(i, state.ingredients.length - 1)];
+        (next ? $("chips").querySelector(`[data-fk="${CSS.escape("x-" + next.name)}"]`) : $("add-input")).focus();
+      } }, "×"))));
+  if (!state.ingredients.length) $("chips").append(el("li", { class: "muted" }, "Nothing yet. Add what you have."));
+  show("ing-hint", state.ingredients.length > 0);
+}
+
+$("add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("add-input").value.trim().toLowerCase();
+  if (v && !state.ingredients.some((i) => i.name === v)) { state.ingredients.push({ name: v, unsure: false }); renderChips(); changed(); }
+  $("add-input").value = "";
+});
+
+function recentCooked(days = 10) {
+  const cutoff = Date.now() - days * 864e5;
+  return state.cooked.filter((c) => c.at >= cutoff).sort((a, b) => b.at - a.at);
+}
+const daysAgo = (at) => { const d = Math.round((new Date(localDay()) - new Date(localDay(new Date(at)))) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+function lastCooked(id) { const c = recentCooked().find((x) => x.recipe_id === id); return c ? daysAgo(c.at) : ""; }
+// The family's latest verdict on a recipe, from any time it was cooked.
+function verdict(id) { return state.cooked.filter((c) => c.recipe_id === id && c.rating).sort((a, b) => b.at - a.at)[0]?.rating ?? ""; }
+const RATINGS = [["loved", "Loved it"], ["ok", "Fine"], ["nope", "Not again"]];
+function rateRow(entry, fkp) {
+  return el("div", { class: "rate", role: "group", "aria-label": `How did ${entry.title} go?` }, el("span", { class: "lbl" }, "How did it go?"),
+    RATINGS.map(([v, label]) => el("button", { type: "button", class: "tog", "aria-pressed": String(entry.rating === v), "data-fk": `${fkp}-${v}`,
+      onclick: () => setRating(entry, entry.rating === v ? "" : v) }, label)));
+}
+
+// Snapshot of tonight; the code filters for allergies and time before Claude sees anything.
+function context() {
+  const members = tonightMembers(), allergies = allergiesOf(members);
+  let safe = LIBRARY.recipes.filter((r) => !r.allergens.some((a) => allergies.includes(a)));
+  const liked = safe.filter((r) => verdict(r.id) !== "nope");
+  if (liked.length >= 4) safe = liked;
+  let candidates = safe.filter((r) => r.time_mins <= state.time + 5);
+  if (candidates.length < 4) candidates = safe;
+  return { members, allergies, time: state.time, fridge: fridgeNames(), candidates, safeById: Object.fromEntries(candidates.map((r) => [r.id, r])) };
+}
+
+function pickPrompt(ctx) {
+  const people = ctx.members.map((m) => {
+    const bits = [];
+    if (m.allergies.length) bits.push(`ALLERGIC to ${m.allergies.join(", ")}`);
+    if (m.dislikes.length) bits.push(`dislikes ${m.dislikes.join(", ")}`);
+    return `- ${m.name} (${m.role}${m.age ? `, ${m.age}` : ""})${bits.length ? ": " + bits.join("; ") : ""}`;
+  }).join("\n");
+  const index = ctx.candidates.map((r) => {
+    const b = booksById[r.book];
+    return `${r.id} | ${r.title} | ${b.writer}, ${b.title}, p.${r.page} | ${r.time_mins} min | ${r.key_ingredients.join(", ")}`;
+  }).join("\n");
+  const recent = recentCooked();
+  const loved = ctx.candidates.filter((r) => verdict(r.id) === "loved");
+  return `You choose tonight's dinner for a busy family who love cooking from their own cookbooks.
+
+Who is eating tonight:
+${people}
+
+Time available tonight: about ${ctx.time} minutes.
+
+In the fridge right now:
+${ctx.fridge.map((i) => `- ${i}`).join("\n")}
+
+Store cupboard (assume these are in stock):
+${HOUSEHOLD.store_cupboard.join(", ")}
+${recent.length ? `\nCooked recently (avoid repeating these unless nothing else fits):\n${recent.map((c) => `- ${c.recipe_id} ${c.title} (${daysAgo(c.at)})`).join("\n")}\n` : ""}${loved.length ? `\nThe family loved these last time (favour them when they fit and weren't cooked recently):\n${loved.map((r) => `- ${r.id} ${r.title}`).join("\n")}\n` : ""}
+Recipes on their shelf (id | title | source | time | key ingredients):
+${index}
+
+Choose ONE confident pick and 2 or 3 alternatives, using only recipe ids from the list above.
+Prefer, in order: no allergens (already filtered, but double-check for hidden ones), nothing anyone eating tonight dislikes as a main ingredient,
+not cooked recently, uses fresh fridge items that will go off soonest, fewest ingredients to buy, fits the time, a balanced plate of protein, veg and carbs.
+Treat "chicken thighs" and "chicken breasts", or "pasta" and "spaghetti", as interchangeable.
+"why" is shown to the cook: one short, specific, friendly sentence, no more than about 15 words.
+
+For the pick and each alternative, also suggest 2 or 3 swaps the cook can tap. Good swaps:
+- a different protein, including a vegetarian one (e.g. chicken thighs -> firm tofu, salmon -> chickpeas)
+- something already in the fridge or cupboard in place of a missing ingredient
+- a milder or more child-friendly option where it helps someone at the table, or a way round someone's dislike
+A swap must never introduce an allergen or a dislike for anyone eating. "from" must be copied exactly from the recipe's key ingredients. "how" is one practical line about what changes in the method or timing.
+
+Reply with only JSON in exactly this shape:
+{"pick":{"recipe_id":"rt-01","why":"...","swaps":[{"from":"chicken thighs","to":"firm tofu","how":"..."}]},
+ "alternatives":[{"recipe_id":"...","why":"...","swaps":[]}]}`;
+}
+
+// Claude's reply is checked here: unknown or unsafe recipes, bad swaps and allergen swaps never reach the screen.
+function cleanChoice(c, ctx) {
+  const r = c && ctx.safeById[c.recipe_id];
+  if (!r) return null;
+  const swaps = (Array.isArray(c.swaps) ? c.swaps : [])
+    .filter((s) => typeof s?.from === "string" && typeof s?.to === "string" && s.from.trim() && s.to.trim())
+    .map((s) => ({ from: r.key_ingredients.find((k) => sameIngredient(k, s.from)), to: s.to.trim(), how: typeof s.how === "string" ? s.how.trim() : "" }))
+    .filter((s) => s.from && !sameIngredient(s.from, s.to))
+    .filter((s) => allergensIn(`${s.to} ${s.how}`, ctx.allergies).length === 0)
+    .slice(0, 3);
+  return { ...withBook(r), why: typeof c.why === "string" ? c.why : "", swaps };
+}
+
+function startPick() {
+  const ctx = context(), key = tonightKey();
+  const promise = state.sample.json(pickPrompt(ctx), { effort: "medium" });
+  promise.catch(() => {});
+  return { ctx, key, promise };
+}
+
+async function runPick() {
+  if (!state.ingredients.length) { setStatus("pick-status", "Add at least one ingredient first.", true); return; }
+  if (!state.sample || $("pick-btn").disabled) return;
+  let job = state.prefetch?.key === tonightKey() ? state.prefetch : startPick();
+  state.prefetch = null;
+  $("pick-btn").disabled = true;
+  show("pick-wait"); $("pick-wait").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const stop = rotate("pick-status", ["Checking your shelf…", "Matching recipes to your fridge…", "Checking allergies and dislikes…", "Nearly there. This can take up to a minute."]);
+  try {
+    let out;
+    try { out = await job.promise; } catch (e) { if (!job.pre) throw e; job = startPick(); out = await job.promise; }
+    const ids = new Set();
+    const choices = [out?.pick, ...(Array.isArray(out?.alternatives) ? out.alternatives : [])]
+      .map((c) => cleanChoice(c, job.ctx)).filter((c) => c && !ids.has(c.id) && ids.add(c.id));
+    if (!choices.length) throw { code: "invalid_json" };
+    const [pick, ...alts] = choices;
+    state.result = { pick, alternatives: alts.slice(0, 3), key: job.key };
+    state.activeSwaps = new Set(); state.stale = job.key !== tonightKey();
+    setStatus("pick-status", "");
+    renderResult();
+    show("stale", state.stale); $("pick").classList.toggle("stale", state.stale);
+    show("step-result");
+    $("step-result").scrollIntoView({ behavior: "smooth" });
+  } catch (err) {
+    setStatus("pick-status", errorCopy(err, "pick"), true);
+  } finally {
+    stop(); show("pick-wait", false);
+    $("pick-btn").disabled = false;
+    if (!$("pick-status").classList.contains("error")) setStatus("pick-status", "");
+  }
+}
+$("pick-btn").addEventListener("click", runPick);
+$("repick").addEventListener("click", runPick);
+
+// ---------- step 3: result ----------
+function ingredientsAfter(r, swaps) {
+  return r.key_ingredients.map((k) => swaps.find((s) => s.from === k)?.to ?? k);
+}
+function splitHave(list) {
+  const p = pool(), have = [], missing = [];
+  for (const i of list) (inPool(i, p) ? have : missing).push(i);
+  return { have, missing };
+}
+
+function toggleSwap(i) {
+  const swaps = state.result.pick.swaps;
+  if (state.activeSwaps.has(i)) state.activeSwaps.delete(i);
+  else {
+    for (const o of [...state.activeSwaps]) if (same(swaps[o].from, swaps[i].from)) state.activeSwaps.delete(o);
+    state.activeSwaps.add(i);
+  }
+  keepFocus(() => renderPick(state.result.pick));
+}
+
+function renderPick(r) {
+  const members = tonightMembers();
+  const active = r.swaps.filter((_, i) => state.activeSwaps.has(i));
+  const list = ingredientsAfter(r, active);
+  const { have, missing } = splitHave(list);
+  const warn = [...new Set(dislikeHits(list.join(" , "), members))];
+  const cooked = lastCooked(r.id);
+  const todayEntry = state.cooked.find((c) => c.recipe_id === r.id && c.day === localDay());
+  const cookedToday = !!todayEntry;
+  const v = verdict(r.id);
+  const box = (title, items, cls) => el("div", { class: cls }, el("h4", {}, title),
+    items.length ? el("ul", {}, items.map((i) => el("li", {}, i))) : el("p", { class: "muted" }, "Nothing"));
+  $("pick").replaceChildren(
+    el("h2", {}, r.title),
+    el("p", { class: "source" }, el("strong", {}, r.writer), `, ${r.book_title}, page ${r.page}`),
+    r.why ? el("p", { class: "why" }, el("strong", {}, "Why this? "), r.why) : null,
+    warn.length ? el("p", { class: "heads" }, el("strong", {}, "Heads up: "), warn.join(". ") + ". Try a swap below.") : null,
+    r.swaps.length ? el("div", { class: "swaps" }, el("h4", {}, "Swaps"),
+      el("div", { class: "swap-row" }, r.swaps.map((s, i) => {
+        const hit = dislikeHits(`${s.to} ${s.how}`, members);
+        const have_it = inPool(s.to, pool());
+        return el("button", { type: "button", class: "swap", "aria-pressed": String(state.activeSwaps.has(i)), "data-fk": `s-${i}`, onclick: () => toggleSwap(i) },
+          `${s.from} → ${s.to}`, have_it ? " (you have it)" : "", hit.length ? el("small", {}, hit.join(", ")) : null);
+      }))) : null,
+    active.length ? el("div", { class: "changes" }, el("h4", {}, "Your changes"),
+      el("ul", {}, active.map((s) => el("li", {}, el("strong", {}, `${s.to}: `), s.how || `Use it in place of ${s.from}.`)))) : null,
+    el("div", { class: "lists" }, box("You have", have, "have"), box("You need", missing, "missing")),
+    shopButton(missing, r.title),
+    el("button", { type: "button", class: `add-shop${cookedToday ? " on" : ""}`, "data-fk": "cook", "aria-pressed": String(cookedToday), onclick: () => toggleCooked(r, cookedToday) },
+      cookedToday ? "Cooking this tonight ✓ (tap to undo)" : "We're cooking this"),
+    cookedToday ? rateRow(todayEntry, "r") : null,
+    el("p", { class: "meta" }, v === "loved" ? el("span", { class: "tag" }, "You loved this · ") : null,
+      `About ${r.time_mins} minutes · open the book at page ${r.page}${cooked && !cookedToday ? ` · last cooked ${cooked}` : ""}`)
+  );
+}
+
+function renderResult() {
+  const { pick, alternatives } = state.result;
+  const members = tonightMembers();
+  renderPick(pick);
+  show("alt-heading", alternatives.length > 0);
+  $("alternatives").replaceChildren(...alternatives.map((a, i) => {
+    const warn = dislikeHits(a.key_ingredients.join(" , "), members);
+    const cooked = lastCooked(a.id);
+    return el("button", {
+      type: "button", class: "alt", "data-fk": `a-${a.id}`,
+      onclick: () => {
+        state.result.alternatives[i] = state.result.pick;
+        state.result.pick = a;
+        state.activeSwaps = new Set();
+        renderResult();
+        $("pick").scrollIntoView({ behavior: "smooth" });
+        $("pick").querySelector("h2").setAttribute("tabindex", "-1");
+        $("pick").querySelector("h2").focus({ preventScroll: true });
+      },
+    }, el("strong", {}, a.title), el("span", {}, `${verdict(a.id) === "loved" ? "You loved this · " : ""}${a.writer}, ${a.book_title} p.${a.page}${a.why ? " · " + a.why : ""}${cooked ? ` · cooked ${cooked}` : ""}`),
+      warn.length ? el("span", { class: "w" }, warn.join(", ")) : null);
+  }));
+}
+
+$("restart").addEventListener("click", () => {
+  state.undo = { ingredients: state.ingredients.map((i) => ({ ...i })), result: state.result, activeSwaps: state.activeSwaps, previewUrl: $("preview").hidden ? null : state.previewUrl, stale: state.stale };
+  state.ingredients = []; state.result = null; state.prefetch = null;
+  show("step-ingredients", false); show("step-result", false); show("preview", false);
+  setStatus("photo-status", "");
+  show("undo-row");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("undo-btn").focus({ preventScroll: true });
+});
+$("undo-btn").addEventListener("click", () => {
+  const u = state.undo; if (!u) return;
+  state.undo = null; show("undo-row", false);
+  state.ingredients = u.ingredients; state.result = u.result; state.activeSwaps = u.activeSwaps;
+  if (u.previewUrl && u.previewUrl === state.previewUrl) show("preview");
+  openIngredients($("ing-title").textContent);
+  if (state.result) { renderResult(); show("step-result"); changed(); }
+});
+
+// ---------- shared store: shopping list and what we cooked ----------
+const keyOf = (name) => name.trim().toLowerCase();
+const docId = (key) => {
+  const slug = key.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  let h = 0; for (const c of key) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return `${slug || "item"}-${h.toString(36)}`;
+};
+const onList = (name) => state.shop.some((i) => !i.done && sameIngredient(i.key, name));
+
+function shopButton(missing, title) {
+  const toAdd = missing.filter((m) => !onList(m));
+  if (!missing.length) return null;
+  if (!toAdd.length) return el("button", { type: "button", class: "add-shop", disabled: "", "data-fk": "shop" }, "All on your shopping list ✓");
+  return el("button", {
+    type: "button", class: "add-shop", "data-fk": "shop",
+    onclick: async () => { await addItems(toAdd, title); $("step-shop").open = true; keepFocus(() => renderPick(state.result.pick)); },
+  }, `Add ${toAdd.length} to shopping list`);
+}
+
+async function addItems(names, forTitle = "") {
+  const now = Date.now();
+  for (const [n, name] of names.entries()) {
+    const key = keyOf(name);
+    if (!key || onList(name)) continue;
+    const item = { key, name: name.trim(), for: forTitle, done: false, addedAt: now + n };
+    if (state.shopCol) {
+      try { await state.shopCol.doc(docId(key)).set(item); }
+      catch { setShopStatus("Couldn't save to the shared list. Try again.", true); return; }
+    } else {
+      state.shop = state.shop.filter((i) => i.key !== key).concat(item);
+    }
+  }
+  if (!state.shopCol) renderShop();
+}
+async function setDone(item, done) {
+  if (state.shopCol) {
+    try { await state.shopCol.doc(docId(item.key)).update({ done }); }
+    catch { setShopStatus("Couldn't save that change. Try again.", true); }
+  } else { item.done = done; renderShop(); }
+}
+async function removeItems(items) {
+  if (state.shopCol) {
+    for (const i of items) {
+      try { await state.shopCol.doc(docId(i.key)).delete(); }
+      catch { setShopStatus("Couldn't remove that. Try again.", true); return; }
+    }
+  } else { state.shop = state.shop.filter((i) => !items.includes(i)); renderShop(); }
+}
+function setShopStatus(text, isError = false) {
+  const n = $("shop-status"); n.textContent = text; n.hidden = !text; n.classList.toggle("status", true); n.classList.toggle("error", isError);
+}
+function renderShop() {
+  const items = [...state.shop].sort((a, b) => (a.done - b.done) || (a.addedAt - b.addedAt));
+  const left = items.filter((i) => !i.done).length;
+  $("shop-count").textContent = items.length ? `· ${left} to buy` : "· empty";
+  $("shop").replaceChildren(...items.map((i) => el("li", { class: i.done ? "done" : "" },
+    el("label", {},
+      Object.assign(el("input", { type: "checkbox", "data-fk": `sh-${i.key}` }), { checked: i.done, onchange: (e) => setDone(i, e.target.checked) }),
+      el("span", {}, el("span", { class: "name" }, i.name), i.for ? el("span", { class: "for" }, `for ${i.for}`) : null)),
+    el("button", { type: "button", class: "x", "aria-label": `Remove ${i.name}`, onclick: () => removeItems([i]) }, "×"))));
+  if (!items.length) $("shop").append(el("li", { class: "muted" }, "Nothing on the list yet."));
+  show("shop-clear", items.some((i) => i.done));
+  if (state.result) keepFocus(() => renderPick(state.result.pick));
+}
+
+// ---------- memory: what we cooked and how it went ----------
+function cookedChanged() {
+  keepFocus(() => { renderHistory(); if (state.result) renderResult(); });
+}
+async function toggleCooked(r, on) {
+  const day = localDay(), id = `${r.id}-${day}`;
+  if (on) return removeCooked(state.cooked.find((c) => c.id === id));
+  const entry = { recipe_id: r.id, title: r.title, day, at: Date.now(), rating: "" };
+  if (state.cookedCol) {
+    try { await state.cookedCol.doc(id).set(entry); }
+    catch { setStatus("pick-status", "Couldn't save that. Try again.", true); }
+  } else { state.cooked = state.cooked.concat({ ...entry, id }); cookedChanged(); }
+}
+async function removeCooked(entry) {
+  if (!entry) return;
+  if (state.cookedCol) {
+    try { await state.cookedCol.doc(entry.id).delete(); }
+    catch { setStatus("pick-status", "Couldn't remove that. Try again.", true); }
+  } else { state.cooked = state.cooked.filter((c) => c !== entry); cookedChanged(); }
+}
+async function setRating(entry, rating) {
+  if (state.cookedCol) {
+    try { await state.cookedCol.doc(entry.id).update({ rating }); }
+    catch { setStatus("pick-status", "Couldn't save that. Try again.", true); }
+  } else { entry.rating = rating; cookedChanged(); }
+}
+function renderHistory() {
+  const items = recentCooked(30);
+  $("hist-count").textContent = items.length ? `· ${items.length} in 30 days` : "· nothing yet";
+  $("hist").replaceChildren(...items.map((c) => {
+    const r = LIBRARY.recipes.find((x) => x.id === c.recipe_id);
+    const src = r ? ` · ${booksById[r.book].title} p.${r.page}` : "";
+    return el("li", {},
+      el("div", { class: "body" }, el("strong", {}, c.title), el("span", { class: "for" }, `${daysAgo(c.at)}${src}`), rateRow(c, `h-${c.id}`)),
+      el("button", { type: "button", class: "x", "aria-label": `Remove ${c.title} from recent dinners`, onclick: () => removeCooked(c) }, "×"));
+  }));
+  if (!items.length) $("hist").append(el("li", { class: "muted" }, "Tap \"We're cooking this\" on a pick and it shows up here."));
+}
+
+$("shop-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("shop-input").value.trim();
+  if (v) addItems([v]);
+  $("shop-input").value = "";
+});
+$("shop-clear").addEventListener("click", () => removeItems(state.shop.filter((i) => i.done)));
+
+renderTonight();
+renderShop();
+renderHistory();
+(async () => {
+  const db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) { setShopStatus("This list isn't saved here: it clears when you close the page."); return; }
+  const col = db.collection("shopping");
+  let loaded = false;
+  const timer = setTimeout(() => { if (!loaded) setShopStatus("Still loading your list…"); }, 10000);
+  col.onSnapshot((snap) => {
+    loaded = true; clearTimeout(timer);
+    state.shopCol = col;
+    state.shop = snap.docs.map((d) => d.data()).filter((d) => d && typeof d.name === "string")
+      .map((d) => ({ key: keyOf(d.key || d.name), name: d.name, for: typeof d.for === "string" ? d.for : "", done: d.done === true, addedAt: Number(d.addedAt) || 0 }));
+    setShopStatus("");
+    renderShop();
+  }, () => {
+    loaded = true; clearTimeout(timer);
+    state.shopCol = null;
+    setShopStatus("Your saved list couldn't be loaded, so changes now won't be kept.", true);
+  });
+  const cookedCol = db.collection("cooked");
+  cookedCol.onSnapshot((snap) => {
+    state.cookedCol = cookedCol;
+    state.cooked = snap.docs.map((d) => d.data()).filter((d) => d && typeof d.recipe_id === "string")
+      .map((d) => ({ id: `${d.recipe_id}-${d.day}`, recipe_id: d.recipe_id, title: typeof d.title === "string" ? d.title : d.recipe_id, day: String(d.day || ""), at: Number(d.at) || 0, rating: ["loved", "ok", "nope"].includes(d.rating) ? d.rating : "" }));
+    cookedChanged();
+  }, () => { state.cookedCol = null; });
+})();
+
+// ---------- connect to Claude (the viewer's own account) ----------
+show("photo-btn", false);
+$("photo-hint").textContent = "Connecting to Claude…";
+(async () => {
+  const sample = window.claude?.use ? await window.claude.use("sample").catch(() => null) : null;
+  state.sample = sample;
+  if (!sample) {
+    $("photo-hint").textContent = "This page needs to be opened in Claude to read photos and pick dinner.";
+    show("type-btn", false);
+    return;
+  }
+  const limits = await sample.limits().catch(() => null);
+  state.canImages = !!limits?.images;
+  show("photo-btn", state.canImages);
+  $("photo-hint").textContent = state.canImages
+    ? "Open the fridge and take one photo."
+    : "Photos can't be sent from this view. Type what you have instead.";
+})();
+}
+</script>
+
+</body>
+</html>
