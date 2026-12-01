@@ -10,6 +10,8 @@ This first version covers one flow: **fridge photo → ingredient list you can c
 
 `artifact/fridge-to-dinner.html` is the same app as a claude.ai page. It calls Claude through the viewer's own Claude account, so it needs no API key, but each photo and pick uses some of that person's Claude usage. The first time, Claude asks the viewer to let the page use Claude and send it images.
 
+Only this version has the **shopping list**: "Add to shopping list" on the recipe card adds whatever is still needed (after swaps), and you can add your own items, tick them off and clear ticked ones. The list is saved with the page, so it is still there next time and is shared with anyone the page is shared with as an editor or contributor.
+
 After changing `data/`, `allergens.js` or `artifact/template.html`, rebuild it with `npm run build:artifact` and republish.
 
 ### Local server (needs an API key)
@@ -39,6 +41,6 @@ Open it on a phone on the same network (`http://<your-laptop-ip>:3000`) to use t
 - `data/household.json`: a fixed family of four (one nut allergy, one person who won't eat mushrooms), a 60-minute weeknight and the store cupboard.
 - `data/recipes.json`: about 30 recipes from 8 books (Rukmini Iyer's Roasting Tin books, Nigel Slater's *Real Fast Food*, *Nigella Express*, Jamie Oliver's *Cook Your Way to the Good Life* and *Ottolenghi SIMPLE*). **Titles and page numbers are made up for the demo** and have not been checked against the books. Each recipe lists its allergens, which drive the hard filter.
 
-## Not in v1
+## Not built yet
 
-The shopping list, tablet cook mode, voice, feedback, cookbook spine and index-page scanning, and cupboard check-ins.
+Tablet cook mode, voice, feedback, cookbook spine and index-page scanning, and cupboard check-ins.

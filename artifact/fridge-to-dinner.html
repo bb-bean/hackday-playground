@@ -55,6 +55,17 @@ h4{margin:0 0 6px;font-size:.85rem;color:var(--muted)}
 .alt strong{display:block}
 .alt span{color:var(--muted);font-size:.9rem}
 .note{color:var(--muted);font-size:.8rem;margin:32px 0 24px}
+.add-shop{width:100%;margin:16px 0 0;padding:12px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.add-shop:disabled{border-color:var(--border);color:var(--muted);cursor:default}
+.shop-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.shop{list-style:none;padding:0;margin:0 0 12px}
+.shop li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.shop label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:32px}
+.shop input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.shop .for{display:block;color:var(--muted);font-size:.85rem}
+.shop .done .name{text-decoration:line-through;color:var(--muted)}
+.shop .x{background:none;border:0;color:var(--muted);font:inherit;font-size:1.3rem;padding:4px 8px;cursor:pointer}
+.small{font-size:.9rem}
 </style>
 
 <div class="wrap">
@@ -91,6 +102,17 @@ h4{margin:0 0 6px;font-size:.85rem;color:var(--muted)}
     <h3 id="alt-heading">Or try</h3>
     <div id="alternatives" class="alts"></div>
     <button id="restart" type="button" class="linkish">Start again</button>
+  </section>
+
+  <section id="step-shop" class="step">
+    <div class="shop-head"><h2>Shopping list</h2><span id="shop-count" class="muted small"></span></div>
+    <p id="shop-status" class="muted small" hidden></p>
+    <ul id="shop" class="shop"></ul>
+    <form id="shop-form" class="add">
+      <input id="shop-input" type="text" placeholder="Add an item" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <button id="shop-clear" type="button" class="linkish" hidden>Clear ticked items</button>
   </section>
 
   <p class="note">Runs on your own Claude account: each photo and pick uses some of your Claude usage. Demo data: the family is made up, and the recipe titles and page numbers are made up and not checked against the books.</p>
@@ -139,7 +161,7 @@ const safeRecipes = LIBRARY.recipes.filter((r) => !r.allergens.some((a) => house
 const safeById = Object.fromEntries(safeRecipes.map((r) => [r.id, r]));
 const withBook = (r) => ({ ...r, book_title: booksById[r.book].title, writer: booksById[r.book].writer });
 
-const state = { ingredients: [], result: null, activeSwaps: new Set(), sample: null, canImages: false };
+const state = { ingredients: [], result: null, activeSwaps: new Set(), sample: null, canImages: false, shop: [], shopCol: null };
 
 // ---------- helpers ----------
 function show(id, on = true) { $(id).hidden = !on; }
@@ -357,6 +379,7 @@ function renderPick(r) {
     active.length ? el("div", { class: "changes" }, el("h4", {}, "Your changes"),
       el("ul", {}, active.map((s) => el("li", {}, el("strong", {}, `${s.to}: `), s.how || "Use it in place of " + s.from + ".")))) : null,
     el("div", { class: "lists" }, list("You have", have, "have"), list("You need", missing, "missing")),
+    shopButton(missing, r.title),
     el("p", { class: "meta" }, `About ${r.time_mins} minutes · open the book at page ${r.page}`)
   );
 }
@@ -383,6 +406,105 @@ $("restart").addEventListener("click", () => {
   setStatus("photo-status", "");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+// ---------- shopping list: kept in the page's shared store when available ----------
+const keyOf = (name) => name.trim().toLowerCase();
+// Store ids allow only letters, digits and _ - . ~ : @ +
+const docId = (key) => {
+  const slug = key.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  let h = 0; for (const c of key) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return `${slug || "item"}-${h.toString(36)}`;
+};
+const onList = (name) => state.shop.some((i) => i.key === keyOf(name) && !i.done);
+
+function shopButton(missing, title) {
+  const toAdd = missing.filter((m) => !onList(m));
+  if (!missing.length) return null;
+  if (!toAdd.length) return el("button", { type: "button", class: "add-shop", disabled: "" }, "All on your shopping list ✓");
+  return el("button", {
+    type: "button", class: "add-shop",
+    onclick: async () => { await addItems(toAdd, title); renderPick(state.result.pick); },
+  }, `Add ${toAdd.length} to shopping list`);
+}
+
+async function addItems(names, forTitle = "") {
+  const now = Date.now();
+  for (const [n, name] of names.entries()) {
+    const key = keyOf(name);
+    if (!key || onList(name)) continue;
+    const item = { key, name: name.trim(), for: forTitle, done: false, addedAt: now + n };
+    if (state.shopCol) {
+      try { await state.shopCol.doc(docId(key)).set(item); }
+      catch { setShopStatus("Couldn't save to the shared list. Try again.", true); return; }
+    } else {
+      state.shop = state.shop.filter((i) => i.key !== key).concat(item);
+    }
+  }
+  if (!state.shopCol) renderShop();
+}
+
+async function setDone(item, done) {
+  if (state.shopCol) {
+    try { await state.shopCol.doc(docId(item.key)).update({ done }); }
+    catch { setShopStatus("Couldn't save that change. Try again.", true); }
+  } else { item.done = done; renderShop(); }
+}
+
+async function removeItems(items) {
+  if (state.shopCol) {
+    for (const i of items) {
+      try { await state.shopCol.doc(docId(i.key)).delete(); }
+      catch { setShopStatus("Couldn't remove that. Try again.", true); return; }
+    }
+  } else { state.shop = state.shop.filter((i) => !items.includes(i)); renderShop(); }
+}
+
+function setShopStatus(text, isError = false) {
+  const n = $("shop-status"); n.textContent = text; n.hidden = !text; n.classList.toggle("status", true); n.classList.toggle("error", isError);
+}
+
+function renderShop() {
+  const items = [...state.shop].sort((a, b) => (a.done - b.done) || (a.addedAt - b.addedAt));
+  const left = items.filter((i) => !i.done).length;
+  $("shop-count").textContent = items.length ? `${left} to buy` : "";
+  $("shop").replaceChildren(...items.map((i) => el("li", { class: i.done ? "done" : "" },
+    el("label", {},
+      Object.assign(el("input", { type: "checkbox" }), { checked: i.done, onchange: (e) => setDone(i, e.target.checked) }),
+      el("span", {}, el("span", { class: "name" }, i.name), i.for ? el("span", { class: "for" }, `for ${i.for}`) : null)),
+    el("button", { type: "button", class: "x", "aria-label": `Remove ${i.name}`, onclick: () => removeItems([i]) }, "×"))));
+  if (!items.length) $("shop").append(el("li", { class: "muted" }, "Nothing on the list yet."));
+  show("shop-clear", items.some((i) => i.done));
+  if (state.result) renderPick(state.result.pick);
+}
+
+$("shop-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("shop-input").value.trim();
+  if (v) addItems([v]);
+  $("shop-input").value = "";
+});
+$("shop-clear").addEventListener("click", () => removeItems(state.shop.filter((i) => i.done)));
+
+renderShop();
+(async () => {
+  const db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) { setShopStatus("This list isn't saved here: it clears when you close the page."); return; }
+  const col = db.collection("shopping");
+  let loaded = false;
+  const timer = setTimeout(() => { if (!loaded) setShopStatus("Still loading your list…"); }, 10000);
+  col.onSnapshot((snap) => {
+    loaded = true; clearTimeout(timer);
+    state.shopCol = col;
+    state.shop = snap.docs.map((d) => d.data()).filter((d) => d && typeof d.name === "string")
+      .map((d) => ({ key: keyOf(d.key || d.name), name: d.name, for: typeof d.for === "string" ? d.for : "", done: d.done === true, addedAt: Number(d.addedAt) || 0 }));
+    setShopStatus("");
+    renderShop();
+  }, () => {
+    loaded = true; clearTimeout(timer);
+    state.shopCol = null;
+    setShopStatus("Your saved list couldn't be loaded, so changes now won't be kept.", true);
+  });
+})();
 
 // ---------- connect to Claude (the viewer's own account) ----------
 show("photo-btn", false);
