@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fridge to Dinner, colour option</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#666}a:hover{color:#333}
+</style>
+</helmet>
+<div style="width: 390px; height: 980px; box-sizing: border-box; padding: 24px 18px; background: {{t.bg}}; color: {{t.ink}}; font-family: Nunito, system-ui, sans-serif; font-weight: 500; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <h1 style="margin: 0; font-size: 28px; line-height: 1.05; font-weight: 900; letter-spacing: -0.01em">Fridge to Dinner</h1>
+    <div aria-hidden="true" style="display: flex; gap: 4px">
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: {{t.m1}}"></span>
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: {{t.m2}}"></span>
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: {{t.m3}}"></span>
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: {{t.m4}}"></span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 800; color: {{t.muted}}">Eating tonight</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <button type="button" aria-pressed="true" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.ink}}; background: {{t.surface}}; color: {{t.ink}}">Alex</button>
+        <button type="button" aria-pressed="true" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.ink}}; background: {{t.surface}}; color: {{t.ink}}">Sam <span style="font-weight: 600; color: {{t.muted}}">· no mushrooms</span></button>
+        <button type="button" aria-pressed="true" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.ink}}; background: {{t.surface}}; color: {{t.ink}}">Maya <span style="font-weight: 600; color: {{t.muted}}">· nut allergy</span></button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.border}}; background: transparent; color: {{t.muted}}; text-decoration: line-through">Leo</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 800; color: {{t.muted}}">Time to cook</span>
+      <div style="display: flex; gap: 6px">
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 6px 14px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.border}}; background: transparent; color: {{t.muted}}">20 min</button>
+        <button type="button" aria-pressed="true" style="min-height: 36px; padding: 6px 14px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.primary}}; background: {{t.primary}}; color: {{t.primaryInk}}">40 min</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 6px 14px; border-radius: 10px; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid {{t.border}}; background: transparent; color: {{t.muted}}">60 min</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 2px solid {{t.border}}">
+    <h2 style="margin: 0; font-size: 19px; font-weight: 900">Here's what I found</h2>
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="7">
+        <li style="padding: 7px 12px; border-radius: 10px; font-weight: 800; font-size: 14px; background: {{c.bg}}; color: {{c.fg}}; border: 2px {{c.bs}} {{c.bc}}">{{c.name}}</li>
+      </sc-for>
+    </ul>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 2px solid {{t.border}}">
+    <h2 style="margin: 0; font-size: 19px; font-weight: 900">Tonight</h2>
+    <article style="position: relative; margin-top: 12px; padding: 30px 18px 18px; background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: 18px; box-shadow: {{t.shadow}}; display: flex; flex-direction: column; gap: 12px">
+      <span aria-hidden="true" style="position: absolute; top: -17px; left: 50%; margin-left: -17px; width: 34px; height: 34px; border-radius: 50%; background: {{t.pin}}; border: 4px solid {{t.bg}}; box-sizing: border-box"></span>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h3 style="margin: 0; font-size: 23px; line-height: 1.1; font-weight: 900">Lemon and garlic chicken thighs with new potatoes</h3>
+        <p style="margin: 0; color: {{t.muted}}"><strong style="color: {{t.ink}}">Rukmini Iyer</strong>, The Roasting Tin, page 34</p>
+      </div>
+      <p style="margin: 0; font-size: 15px">Uses the spinach and lemon before they turn, and it's all in one tin.</p>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 800; color: {{t.muted}}">Swaps</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <button type="button" aria-pressed="false" style="padding: 6px 10px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; border: 2px solid {{t.ink}}; background: transparent; color: {{t.ink}}">chicken thighs → firm tofu</button>
+          <button type="button" aria-pressed="true" style="padding: 6px 10px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; border: 2px solid {{t.primary}}; background: {{t.primary}}; color: {{t.primaryInk}}">thyme → oregano (you have it)</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="padding: 10px 12px; border-radius: 12px; background: {{t.goodBg}}">
+          <h4 style="margin: 0 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">You have</h4>
+          <ul style="list-style: none; margin: 0; padding: 0; font-weight: 800; font-size: 14px">
+            <li><span aria-hidden="true" style="color: {{t.good}}">✓ </span>chicken thighs</li>
+            <li><span aria-hidden="true" style="color: {{t.good}}">✓ </span>lemon</li>
+            <li><span aria-hidden="true" style="color: {{t.good}}">✓ </span>garlic</li>
+            <li><span aria-hidden="true" style="color: {{t.good}}">✓ </span>oregano</li>
+          </ul>
+        </div>
+        <div style="padding: 10px 12px; border-radius: 12px; background: {{t.warnBg}}">
+          <h4 style="margin: 0 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">You need</h4>
+          <ul style="list-style: none; margin: 0; padding: 0; font-weight: 800; font-size: 14px; color: {{t.warn}}">
+            <li>+ new potatoes</li>
+          </ul>
+        </div>
+      </div>
+      <button type="button" style="min-height: 46px; padding: 12px; border-radius: 14px; font: inherit; font-weight: 900; font-size: 15px; border: 2px solid {{t.ink}}; background: transparent; color: {{t.ink}}">Add new potatoes to the shopping list</button>
+      <button type="button" style="min-height: 50px; padding: 14px; border-radius: 14px; font: inherit; font-weight: 900; font-size: 16px; border: 0; background: {{t.primary}}; color: {{t.primaryInk}}">We're cooking this</button>
+      <p style="margin: 0; font-size: 13px; color: {{t.muted}}">About 50 minutes · open the book at page 34</p>
+    </article>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 14px; font-weight: 800; color: {{t.muted}}">Or try</span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button type="button" style="text-align: left; padding: 12px; border-radius: 14px; font: inherit; border: {{t.cardBorder}}; background: {{t.surface}}; color: {{t.ink}}; border-top: 6px solid {{t.m3}}"><strong style="display: block; font-weight: 900; font-size: 14px; line-height: 1.2">Squash, feta and spinach with chickpeas</strong><span style="font-size: 12px; color: {{t.muted}}">Green Roasting Tin p.26</span></button>
+      <button type="button" style="text-align: left; padding: 12px; border-radius: 14px; font: inherit; border: {{t.cardBorder}}; background: {{t.surface}}; color: {{t.ink}}; border-top: 6px solid {{t.m4}}"><strong style="display: block; font-weight: 900; font-size: 14px; line-height: 1.2">Lemony salmon with cherry tomatoes</strong><span style="font-size: 12px; color: {{t.muted}}">Ottolenghi SIMPLE p.246</span></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["fruit","pop","herb","night"],"default":"fruit"},"$preview":{"width":390,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {
+      fruit: { bg: '#FFF1E6', surface: '#FFFFFF', ink: '#2B1B3F', muted: '#64536D', border: '#F2D3BF', primary: '#D9480F', primaryInk: '#FFFFFF', warn: '#B3261E', warnBg: '#FDE3DF', good: '#2E7D32', goodBg: '#EAF7E4', m1: '#FF8A5B', m2: '#FFD23F', m3: '#9BE564', m4: '#D7A6F5', mInk: '#2B1B3F', pin: '#D9480F', cardBorder: '1px solid #F2D3BF', shadow: '0 10px 28px rgba(217,72,15,0.14)' },
+      pop:   { bg: '#FFE14D', surface: '#FFFFFF', ink: '#1B1464', muted: '#433A82', border: '#1B1464', primary: '#1B1464', primaryInk: '#FFE14D', warn: '#B0124F', warnBg: '#FFE0EC', good: '#00695C', goodBg: '#D6F7F2', m1: '#FF4F9A', m2: '#00C2B2', m3: '#FF8C42', m4: '#A99BFF', mInk: '#1B1464', pin: '#FF4F9A', cardBorder: '2px solid #1B1464', shadow: '5px 5px 0 #1B1464' },
+      herb:  { bg: '#EAF6E4', surface: '#FFFFFF', ink: '#14361F', muted: '#46604D', border: '#C8E2BE', primary: '#1F7A4D', primaryInk: '#FFFFFF', warn: '#A63F16', warnBg: '#FCEADF', good: '#1F7A4D', goodBg: '#E3F4DA', m1: '#FF9E7A', m2: '#FFE066', m3: '#8FD9A8', m4: '#9CCBFF', mInk: '#14361F', pin: '#FF9E7A', cardBorder: '1px solid #C8E2BE', shadow: '0 10px 26px rgba(31,122,77,0.12)' },
+      night: { bg: '#170F2E', surface: '#251A47', ink: '#F6F1FF', muted: '#BCB1DE', border: '#3D2F6B', primary: '#FF7A59', primaryInk: '#170F2E', warn: '#FFA28C', warnBg: '#3A1E3D', good: '#5BE3A2', goodBg: '#183A3A', m1: '#FF5DA2', m2: '#FFD23F', m3: '#3DDC97', m4: '#7FA8FF', mInk: '#170F2E', pin: '#FFD23F', cardBorder: '1px solid #3D2F6B', shadow: '0 12px 30px rgba(0,0,0,0.35)' },
+    };
+    const t = P[this.props.palette ?? 'fruit'] || P.fruit;
+    const mags = [t.m1, t.m2, t.m3, t.m4];
+    const names = ['spinach', 'chicken thighs', 'lemon', 'cherry tomatoes', 'feta', 'garlic', 'yoghurt?'];
+    const chips = names.map((n, i) => {
+      const unsure = n.endsWith('?');
+      const m = mags[i % 4];
+      return {
+        name: unsure ? n.slice(0, -1) + ' (not sure)' : n,
+        bg: unsure ? t.surface : m,
+        fg: unsure ? t.ink : t.mInk,
+        bs: unsure ? 'dashed' : 'solid',
+        bc: unsure ? t.warn : m,
+      };
+    });
+    return { t, chips };
+  }
+}
+</script>
+</body>
+</html>
