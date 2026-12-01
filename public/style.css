@@ -102,3 +102,13 @@ h3 { font-size: 1rem; margin: 24px 0 8px; color: var(--muted); }
 .alt span { color: var(--muted); font-size: 0.9rem; }
 
 .sample-note { color: var(--muted); font-size: 0.8rem; margin: 32px 0 24px; }
+
+.swaps, .changes { margin: 0 0 16px; }
+.swaps h4, .changes h4 { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.swap-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.swap {
+  border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.95rem; cursor: pointer;
+}
+.swap[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.changes ul { margin: 0; padding-left: 18px; }

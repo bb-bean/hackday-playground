@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
-const state = { ingredients: [], result: null };
+const state = { ingredients: [], result: null, activeSwaps: new Set() };
 
 // ---------- helpers ----------
 function show(id, visible = true) { $(id).hidden = !visible; }
@@ -131,6 +131,7 @@ $("pick-btn").addEventListener("click", async () => {
   setStatus("pick-status", "Checking your shelf…");
   try {
     state.result = await postJson("/api/pick", { ingredients: state.ingredients.map((i) => i.name) });
+    state.activeSwaps = new Set();
     setStatus("pick-status", "");
     renderResult();
     show("step-result");
@@ -143,7 +144,39 @@ $("pick-btn").addEventListener("click", async () => {
 });
 
 // ---------- step 3: result ----------
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+// Apply the chosen swaps to the have / need lists.
+function applySwaps(r, swaps) {
+  let have = [...(r.have ?? [])];
+  let missing = [...(r.missing ?? [])];
+  for (const s of swaps) {
+    have = have.filter((i) => !same(i, s.from));
+    missing = missing.filter((i) => !same(i, s.from));
+    const target = s.have_it ? have : missing;
+    if (![...have, ...missing].some((i) => same(i, s.to))) target.push(s.to);
+  }
+  return { have, missing };
+}
+
+function toggleSwap(idx) {
+  const swaps = state.result.pick.swaps;
+  if (state.activeSwaps.has(idx)) {
+    state.activeSwaps.delete(idx);
+  } else {
+    // Only one swap per ingredient at a time.
+    for (const other of [...state.activeSwaps]) {
+      if (same(swaps[other].from, swaps[idx].from)) state.activeSwaps.delete(other);
+    }
+    state.activeSwaps.add(idx);
+  }
+  renderPick(state.result.pick);
+}
+
 function renderPick(r) {
+  const swaps = r.swaps ?? [];
+  const active = swaps.filter((_, i) => state.activeSwaps.has(i));
+  const { have, missing } = applySwaps(r, active);
   const listBlock = (title, items, cls) =>
     el("div", { class: cls },
       el("h4", {}, title),
@@ -153,9 +186,30 @@ function renderPick(r) {
     el("h2", {}, r.title),
     el("p", { class: "source" }, el("strong", {}, r.writer), `, ${r.book_title}, page ${r.page}`),
     el("p", { class: "why" }, el("strong", {}, "Why this? "), r.why),
+    swaps.length
+      ? el("div", { class: "swaps" },
+          el("h4", {}, "Swaps"),
+          el("div", { class: "swap-row" },
+            swaps.map((s, i) =>
+              el("button", {
+                type: "button",
+                class: "swap",
+                "aria-pressed": String(state.activeSwaps.has(i)),
+                onclick: () => toggleSwap(i),
+              }, `${s.from} → ${s.to}`)
+            )
+          )
+        )
+      : null,
+    active.length
+      ? el("div", { class: "changes" },
+          el("h4", {}, "Your changes"),
+          el("ul", {}, active.map((s) => el("li", {}, el("strong", {}, `${s.to}: `), s.how)))
+        )
+      : null,
     el("div", { class: "lists" },
-      listBlock("You have", r.have ?? [], "have"),
-      listBlock("You need", r.missing ?? [], "missing")
+      listBlock("You have", have, "have"),
+      listBlock("You need", missing, "missing")
     ),
     el("p", { class: "meta" }, `About ${r.time_mins} minutes · open the book at page ${r.page}`)
   );
@@ -174,6 +228,7 @@ function renderResult() {
           // Swap the chosen alternative into the main card.
           const old = state.result.pick;
           state.result.pick = { ...a, have: a.have ?? [] };
+          state.activeSwaps = new Set();
           state.result.alternatives[idx] = old;
           renderResult();
           $("pick").scrollIntoView({ behavior: "smooth" });

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { allergensIn } from "./allergens.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(here, p), "utf8"));
@@ -84,24 +85,33 @@ async function readFridge(imageBase64, mediaType) {
 }
 
 // ---------- Step 2: ingredients -> dinner pick ----------
+const SwapSchema = z.object({
+  from: z.string().describe("A key ingredient of the recipe, exactly as it appears in its key ingredients"),
+  to: z.string().describe("What to use instead, e.g. 'firm tofu'"),
+  have_it: z.boolean().describe("True if the replacement is in the fridge or store cupboard"),
+  how: z.string().describe("One short line on how to adjust the method, e.g. 'Press the tofu dry and roast 10 minutes less'"),
+});
+
+const ChoiceFields = {
+  recipe_id: z.string(),
+  why: z.string(),
+  have: z.array(z.string()).describe("Key ingredients the household already has (fridge or cupboard)"),
+  missing: z.array(z.string()).describe("Key ingredients they would need to buy"),
+  swaps: z.array(SwapSchema).describe("2 or 3 useful swaps for this recipe"),
+};
+
 const PickSchema = z.object({
   pick: z.object({
-    recipe_id: z.string(),
+    ...ChoiceFields,
     why: z.string().describe("One short line, e.g. 'Uses the spinach before it turns, nut-free, ready in 25 minutes'"),
-    have: z.array(z.string()).describe("Key ingredients the household already has (fridge or cupboard)"),
-    missing: z.array(z.string()).describe("Key ingredients they would need to buy"),
   }),
-  alternatives: z
-    .array(
-      z.object({
-        recipe_id: z.string(),
-        why: z.string(),
-        have: z.array(z.string()),
-        missing: z.array(z.string()),
-      })
-    )
-    .describe("2 or 3 other good options, different in style from the pick"),
+  alternatives: z.array(z.object(ChoiceFields)).describe("2 or 3 other good options, different in style from the pick"),
 });
+
+// Swaps are free text from Claude, so check each one against the household's allergies in code.
+function safeSwaps(swaps = []) {
+  return swaps.filter((s) => allergensIn(`${s.to} ${s.how}`, householdAllergies).length === 0).slice(0, 3);
+}
 
 function buildPickPrompt(ingredients) {
   const people = household.members
@@ -140,7 +150,13 @@ Choose ONE confident pick and 2 or 3 alternatives, using only recipe ids from th
 Prefer, in order: no allergens (already filtered, but double-check for hidden ones), nothing anyone dislikes as a main ingredient,
 uses fresh fridge items that will go off soonest, fewest missing ingredients, fits the time, a balanced plate of protein, veg and carbs.
 Treat "chicken thighs" and "chicken breasts", or "pasta" and "spaghetti", as interchangeable when judging what they have.
-The "why" line is shown to the cook: one short, specific, friendly sentence, no more than about 15 words.`;
+The "why" line is shown to the cook: one short, specific, friendly sentence, no more than about 15 words.
+
+For the pick and each alternative, also suggest 2 or 3 swaps the cook can tap. Good swaps:
+- a different protein, including a vegetarian one (e.g. chicken thighs -> firm tofu, salmon -> chickpeas)
+- something already in the fridge or cupboard in place of a missing ingredient
+- a milder or more child-friendly option where it helps someone at the table
+A swap must never introduce an allergen for anyone eating. Keep "how" to one practical line about what changes in the method or timing.`;
 }
 
 async function pickDinner(ingredients) {
@@ -170,12 +186,14 @@ async function pickDinner(ingredients) {
       why: first.why,
       have: first.have ?? [],
       missing: first.missing ?? [],
+      swaps: safeSwaps(first.swaps),
     },
     alternatives: rest.slice(0, 3).map((a) => ({
       ...recipe(a.recipe_id),
       why: a.why,
       have: a.have ?? [],
       missing: a.missing ?? [],
+      swaps: safeSwaps(a.swaps),
     })),
   };
 }

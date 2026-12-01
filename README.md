@@ -23,6 +23,7 @@ Open it on a phone on the same network (`http://<your-laptop-ip>:3000`) to use t
 | Correct | `public/app.js` | You remove misread items or add missing ones |
 | Pick | `server.js` `pickDinner` | Claude chooses 1 pick and 2–3 alternatives from the recipe index, using the household profile, the store cupboard and tonight's time |
 | Allergy check | `server.js` `isSafe` | Recipes containing a household allergen are removed **before** Claude sees the list, and any id Claude returns is checked against the safe list **after** |
+| Swaps | `server.js` `safeSwaps`, `public/app.js` `applySwaps` | Claude suggests 2–3 swaps per recipe (e.g. chicken thighs → firm tofu) with one line on how the method changes. Any swap that mentions a household allergen is dropped in code (`allergens.js`). Tapping a swap updates what you have and what you need |
 
 ## Data (all sample data)
 
@@ -31,4 +32,4 @@ Open it on a phone on the same network (`http://<your-laptop-ip>:3000`) to use t
 
 ## Not in v1
 
-Swaps (chicken to tofu), the shopping list, tablet cook mode, voice, feedback, cookbook spine and index-page scanning, and cupboard check-ins.
+The shopping list, tablet cook mode, voice, feedback, cookbook spine and index-page scanning, and cupboard check-ins.
