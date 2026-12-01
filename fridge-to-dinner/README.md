@@ -11,6 +11,7 @@ Both links are private until shared from the page's Share menu.
 
 - `index.html`: the prototype source, as published to the Claude artifact.
 - `design/`: the design canvas (four colour directions plus the Kitchen SOS screen).
+- `standalone/`: a small Node server that runs the same page outside Claude, using your Anthropic API key. See `standalone/README.md`.
 
 ## Features
 
@@ -24,6 +25,6 @@ Allergens are filtered in code before Claude sees the recipes, and Claude's answ
 
 ## Running it
 
-The page uses the Claude artifact runtime (`window.claude`) for photo reading, picks and the shared storage, so it only works when opened as a Claude artifact. Opened as a plain file, it loads but says it needs to be opened in Claude.
+The page uses the Claude artifact runtime (`window.claude`) for photo reading, picks and the shared storage, so on its own it only works when opened as a Claude artifact. To run it anywhere else, use `standalone/` (see `standalone/README.md`).
 
 Demo data: the family is made up, and the recipe titles and page numbers are made up and not checked against the books.
