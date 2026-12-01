@@ -37,7 +37,7 @@ h4{margin:0 0 6px;font-size:.85rem;font-weight:800;color:var(--muted)}
 .tog{border:2px solid var(--border);background:transparent;color:var(--muted);border-radius:10px;padding:6px 12px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;min-height:36px}
 #people .tog[aria-pressed=false]{text-decoration:line-through}
 .tog[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--ink);text-decoration:none}
-#times .tog[aria-pressed=true],#shopmode .tog[aria-pressed=true],.rate .tog[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#times .tog[aria-pressed=true],#shopmode .tog[aria-pressed=true],#setup-time .tog[aria-pressed=true],.rate .tog[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tog small{color:var(--muted);font-size:.8rem;font-weight:600}
 .muted{color:var(--muted);margin:0 0 16px}
 .step{padding:16px 0 8px;border-top:2px solid var(--border)}
@@ -126,6 +126,24 @@ h4{margin:0 0 6px;font-size:.85rem;font-weight:800;color:var(--muted)}
 .hist .rate{margin-top:6px}
 .hist .x{background:none;border:0;color:var(--muted);font:inherit;font-size:1.3rem;padding:4px 8px;cursor:pointer}
 .tag{color:var(--good);font-weight:900}
+.head-r{display:flex;align-items:center;gap:12px}
+.hh-btn{background:none;border:2px solid var(--border);border-radius:10px;padding:6px 10px;font:inherit;font-size:.85rem;font-weight:800;color:var(--ink);cursor:pointer;min-height:36px}
+.allergy-line{font-size:.85rem;font-weight:800;color:var(--warn);margin:2px 0 0}
+.allergy-line.none{color:var(--muted)}
+.checked{margin:0 0 12px;font-size:.9rem;font-weight:800;color:var(--good)}
+.chips .chip.has-allergen{border:2px solid var(--warn)}
+.chip .al{font-size:.8rem;font-weight:900;margin-left:4px;color:var(--m-ink)}
+.person{border:1px solid var(--border);border-radius:14px;padding:14px;margin:0 0 12px;background:var(--surface);display:grid;gap:12px}
+.person legend{font-weight:900;padding:0 6px}
+.prow{display:grid;gap:4px}
+.flbl,.prow label{font-size:.85rem;font-weight:800;color:var(--muted)}
+.prow input{padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.check{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--border);border-radius:10px;padding:6px 10px;font-size:.9rem;font-weight:800;cursor:pointer;min-height:36px}
+.check input{width:18px;height:18px;accent-color:var(--warn);margin:0}
+.check:has(input:checked){border-color:var(--warn);background:var(--warn-bg)}
+.person .rm{justify-self:start;padding:4px 0}
+.setup h3{color:var(--ink)}
 .sos-quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .sos-chip{border:2px solid var(--border);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;min-height:36px;text-align:left}
 #sos-btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -139,9 +157,32 @@ h4{margin:0 0 6px;font-size:.85rem;font-weight:800;color:var(--muted)}
 </style>
 
 <div class="wrap">
-  <div class="head"><h1>Fridge to Dinner</h1><div class="mags" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
+  <div class="head"><h1>Fridge to Dinner</h1><div class="head-r"><button id="hh-btn" type="button" class="hh-btn">Household</button><div class="mags" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div></div>
+  <p id="hh-loading" class="muted" hidden>Loading your household…</p>
+
+  <section id="setup" class="step setup" hidden>
+    <h2 id="setup-title">Set up your household</h2>
+    <p class="muted">Who eats at home, what they can't have, and what's always in the cupboard. Picks never include anything someone eating is allergic to. You can change this any time.</p>
+    <div id="setup-people"></div>
+    <button type="button" id="setup-add-person" class="linkish">+ Add a person</button>
+    <h3>Always in the cupboard</h3>
+    <ul id="setup-cupboard" class="chips"></ul>
+    <form id="setup-cup-form" class="add">
+      <input id="setup-cup-input" type="text" placeholder="Add a cupboard staple" autocomplete="off" aria-label="Add a cupboard staple">
+      <button type="submit">Add</button>
+    </form>
+    <h3 id="setup-time-lbl">Usual time to cook</h3>
+    <div id="setup-time" class="trow" role="group" aria-labelledby="setup-time-lbl"></div>
+    <p id="setup-status" class="status" role="status" hidden></p>
+    <button type="button" id="setup-save" class="big">Save household</button>
+    <button type="button" id="setup-sample" class="linkish">Try it with a sample family instead</button>
+    <button type="button" id="setup-cancel" class="linkish" hidden>Cancel</button>
+  </section>
+
+  <div id="app-main">
   <div class="tonight">
     <div class="trow" role="group" aria-labelledby="who-lbl"><span id="who-lbl" class="tlbl">Eating tonight</span><span id="people" style="display:contents"></span></div>
+    <p id="allergy-line" class="allergy-line"></p>
     <div class="trow" role="group" aria-labelledby="time-lbl"><span id="time-lbl" class="tlbl">Time to cook</span><span id="times" style="display:contents"></span></div>
     <div class="trow" role="group" aria-labelledby="shopmode-lbl"><span id="shopmode-lbl" class="tlbl">Shopping</span><span id="shopmode" style="display:contents"></span></div>
   </div>
@@ -208,12 +249,14 @@ h4{margin:0 0 6px;font-size:.85rem;font-weight:800;color:var(--muted)}
     <ul id="hist" class="hist"></ul>
   </details>
 
+  </div>
+
   <p class="note">Runs on your own Claude account: each photo, pick and SOS question uses some of your Claude usage, and a pick starts quietly after each photo so it's ready sooner. Demo data: the family is made up, and the recipe titles and page numbers are made up and not checked against the books.</p>
 </div>
 
 <script>
 {
-const HOUSEHOLD = {"name":"The sample family","members":[{"name":"Alex","role":"adult","allergies":[],"dislikes":[]},{"name":"Sam","role":"adult","allergies":[],"dislikes":["mushrooms"]},{"name":"Maya","role":"child","age":9,"allergies":["nuts"],"dislikes":[]},{"name":"Leo","role":"child","age":6,"allergies":[],"dislikes":["very spicy food"]}],"usual_time_mins":60,"store_cupboard":["olive oil","vegetable oil","salt","black pepper","rice","pasta","plain flour","tinned tomatoes","tinned chickpeas","chicken stock cubes","soy sauce","honey","garlic","onions","cumin","smoked paprika","chilli flakes","dried oregano"]};
+let HOUSEHOLD = {"name":"The sample family","members":[{"name":"Alex","role":"adult","allergies":[],"dislikes":[]},{"name":"Sam","role":"adult","allergies":[],"dislikes":["mushrooms"]},{"name":"Maya","role":"child","age":9,"allergies":["nuts"],"dislikes":[]},{"name":"Leo","role":"child","age":6,"allergies":[],"dislikes":["very spicy food"]}],"usual_time_mins":60,"store_cupboard":["olive oil","vegetable oil","salt","black pepper","rice","pasta","plain flour","tinned tomatoes","tinned chickpeas","chicken stock cubes","soy sauce","honey","garlic","onions","cumin","smoked paprika","chilli flakes","dried oregano"]};
 const LIBRARY = {"_note":"SAMPLE DATA for the hackday demo. Recipe titles and page numbers are made up and have not been checked against the real books.","books":[{"id":"roasting-tin","title":"The Roasting Tin","writer":"Rukmini Iyer"},{"id":"green-roasting-tin","title":"The Green Roasting Tin","writer":"Rukmini Iyer"},{"id":"quick-roasting-tin","title":"The Quick Roasting Tin","writer":"Rukmini Iyer"},{"id":"roasting-tin-world","title":"The Roasting Tin Around the World","writer":"Rukmini Iyer"},{"id":"real-fast-food","title":"Real Fast Food","writer":"Nigel Slater"},{"id":"nigella-express","title":"Nigella Express","writer":"Nigella Lawson"},{"id":"good-life","title":"Cook Your Way to the Good Life","writer":"Jamie Oliver"},{"id":"simple","title":"Ottolenghi SIMPLE","writer":"Yotam Ottolenghi"}],"recipes":[{"id":"rt-01","book":"roasting-tin","page":34,"title":"Lemon and garlic chicken thighs with new potatoes","time_mins":50,"key_ingredients":["chicken thighs","new potatoes","lemon","garlic","thyme"],"allergens":[]},{"id":"rt-02","book":"roasting-tin","page":58,"title":"Sausages with red onions, peppers and fennel seeds","time_mins":45,"key_ingredients":["sausages","red onions","peppers","fennel seeds"],"allergens":["gluten"]},{"id":"rt-03","book":"roasting-tin","page":92,"title":"Salmon with chilli, ginger and greens","time_mins":25,"key_ingredients":["salmon fillets","ginger","chilli","pak choi","soy sauce"],"allergens":["fish","soy"]},{"id":"rt-04","book":"roasting-tin","page":120,"title":"Pesto chicken with cherry tomatoes and mozzarella","time_mins":35,"key_ingredients":["chicken breasts","pesto","cherry tomatoes","mozzarella"],"allergens":["nuts","dairy"]},{"id":"grt-01","book":"green-roasting-tin","page":26,"title":"Roast squash, feta and spinach with chickpeas","time_mins":45,"key_ingredients":["butternut squash","feta","spinach","chickpeas"],"allergens":["dairy"]},{"id":"grt-02","book":"green-roasting-tin","page":64,"title":"Mushroom, leek and thyme gratin","time_mins":55,"key_ingredients":["mushrooms","leeks","cream","thyme","gruyère"],"allergens":["dairy"]},{"id":"grt-03","book":"green-roasting-tin","page":88,"title":"Tofu, broccoli and sesame traybake","time_mins":35,"key_ingredients":["firm tofu","broccoli","sesame seeds","soy sauce","honey"],"allergens":["soy","sesame"]},{"id":"grt-04","book":"green-roasting-tin","page":142,"title":"Halloumi with peppers, courgettes and harissa","time_mins":40,"key_ingredients":["halloumi","peppers","courgettes","harissa"],"allergens":["dairy"]},{"id":"qrt-01","book":"quick-roasting-tin","page":22,"title":"Spinach, ricotta and tomato pasta bake","time_mins":30,"key_ingredients":["pasta","spinach","ricotta","cherry tomatoes","parmesan"],"allergens":["gluten","dairy"]},{"id":"qrt-02","book":"quick-roasting-tin","page":48,"title":"Cod with chorizo, butter beans and spinach","time_mins":25,"key_ingredients":["cod","chorizo","butter beans","spinach"],"allergens":["fish"]},{"id":"qrt-03","book":"quick-roasting-tin","page":76,"title":"Chicken fajita traybake","time_mins":30,"key_ingredients":["chicken breasts","peppers","red onions","tortillas","soured cream"],"allergens":["gluten","dairy"]},{"id":"qrt-04","book":"quick-roasting-tin","page":104,"title":"Gnocchi with sausage, kale and cherry tomatoes","time_mins":30,"key_ingredients":["gnocchi","sausages","kale","cherry tomatoes"],"allergens":["gluten"]},{"id":"rtw-01","book":"roasting-tin-world","page":40,"title":"Chicken shawarma with yoghurt and flatbreads","time_mins":45,"key_ingredients":["chicken thighs","yoghurt","cumin","flatbreads","cucumber"],"allergens":["dairy","gluten"]},{"id":"rtw-02","book":"roasting-tin-world","page":96,"title":"Thai green salmon with green beans","time_mins":30,"key_ingredients":["salmon fillets","green curry paste","coconut milk","green beans"],"allergens":["fish"]},{"id":"rtw-03","book":"roasting-tin-world","page":150,"title":"Satay chicken with peanut sauce and cucumber","time_mins":35,"key_ingredients":["chicken thighs","peanut butter","soy sauce","lime","cucumber"],"allergens":["nuts","soy"]},{"id":"rff-01","book":"real-fast-food","page":31,"title":"Spaghetti with garlic, chilli and parsley","time_mins":15,"key_ingredients":["spaghetti","garlic","chilli","parsley","olive oil"],"allergens":["gluten"]},{"id":"rff-02","book":"real-fast-food","page":74,"title":"Eggs baked with spinach and cream","time_mins":20,"key_ingredients":["eggs","spinach","double cream","nutmeg"],"allergens":["eggs","dairy"]},{"id":"rff-03","book":"real-fast-food","page":118,"title":"Pork chops with mustard and cream","time_mins":25,"key_ingredients":["pork chops","dijon mustard","double cream"],"allergens":["dairy","mustard"]},{"id":"rff-04","book":"real-fast-food","page":162,"title":"Mushrooms on toast with tarragon","time_mins":15,"key_ingredients":["mushrooms","bread","butter","tarragon"],"allergens":["gluten","dairy"]},{"id":"nx-01","book":"nigella-express","page":18,"title":"Chicken with chorizo and peppers","time_mins":40,"key_ingredients":["chicken thighs","chorizo","peppers","red onions"],"allergens":[]},{"id":"nx-02","book":"nigella-express","page":52,"title":"Linguine with lemon, garlic and prawns","time_mins":20,"key_ingredients":["linguine","prawns","lemon","garlic","chilli"],"allergens":["gluten","shellfish"]},{"id":"nx-03","book":"nigella-express","page":98,"title":"Golden chicken nuggets with sweetcorn","time_mins":25,"key_ingredients":["chicken breasts","breadcrumbs","eggs","sweetcorn"],"allergens":["gluten","eggs"]},{"id":"nx-04","book":"nigella-express","page":140,"title":"Pasta with pesto, potatoes and green beans","time_mins":25,"key_ingredients":["pasta","pesto","potatoes","green beans"],"allergens":["gluten","nuts","dairy"]},{"id":"gl-01","book":"good-life","page":44,"title":"Veg-packed chicken and rice one-pot","time_mins":40,"key_ingredients":["chicken thighs","rice","peppers","peas","spinach"],"allergens":[]},{"id":"gl-02","book":"good-life","page":86,"title":"Speedy salmon with herby new potatoes and greens","time_mins":30,"key_ingredients":["salmon fillets","new potatoes","broccoli","mint","lemon"],"allergens":["fish"]},{"id":"gl-03","book":"good-life","page":132,"title":"Sweet potato and black bean chilli","time_mins":45,"key_ingredients":["sweet potatoes","black beans","tinned tomatoes","peppers","cumin"],"allergens":[]},{"id":"gl-04","book":"good-life","page":178,"title":"Turkey meatballs in tomato sauce with spaghetti","time_mins":40,"key_ingredients":["turkey mince","spaghetti","tinned tomatoes","basil","parmesan"],"allergens":["gluten","dairy"]},{"id":"sm-01","book":"simple","page":60,"title":"Roasted cauliflower with yoghurt and herbs","time_mins":40,"key_ingredients":["cauliflower","yoghurt","coriander","lemon"],"allergens":["dairy"]},{"id":"sm-02","book":"simple","page":112,"title":"Braised eggs with leek and za'atar","time_mins":30,"key_ingredients":["eggs","leeks","spinach","feta","za'atar"],"allergens":["eggs","dairy","sesame"]},{"id":"sm-03","book":"simple","page":168,"title":"Pasta with yoghurt, peas and chilli","time_mins":25,"key_ingredients":["pasta","yoghurt","peas","chilli","pine nuts"],"allergens":["gluten","dairy","nuts"]},{"id":"sm-04","book":"simple","page":214,"title":"Chicken with miso, ginger and lime","time_mins":45,"key_ingredients":["chicken thighs","miso","ginger","lime","spring onions"],"allergens":["soy"]},{"id":"sm-05","book":"simple","page":246,"title":"Lemony salmon with cherry tomatoes and spinach","time_mins":25,"key_ingredients":["salmon fillets","cherry tomatoes","spinach","lemon","dill"],"allergens":["fish"]}]};
 
 // ---------- allergen keywords (for free text Claude writes, like swaps) ----------
@@ -292,6 +335,7 @@ const state = {
 };
 const tonightMembers = () => HOUSEHOLD.members.filter((m) => state.people.has(m.name));
 const allergiesOf = (members) => [...new Set(members.flatMap((m) => m.allergies))];
+const allergyWho = (members) => allergiesOf(members).map((a) => `${a} (${members.filter((m) => m.allergies.includes(a)).map((m) => m.name).join(", ")})`).join(", ");
 const fridgeNames = () => state.ingredients.map((i) => i.name);
 const pool = () => [...fridgeNames(), ...HOUSEHOLD.store_cupboard];
 
@@ -336,6 +380,7 @@ function errorCopy(e, step) {
     case "image_rejected": return "That photo couldn't be read. Try a JPEG or PNG photo.";
     case "images_unavailable": return "Photos can't be sent from here. Type what you have instead.";
     case "refused": return step === "photo" ? "Claude declined that photo. Try a different one, or type what you have." : "Claude declined to pick from that list. Change an ingredient and try again.";
+    case "no_safe_pick": return "I couldn't find a pick that's safe for everyone and fits the time. Try more time, add ingredients, or switch to \"Happy to pop to the shops\".";
     case "invalid_json": case "empty_completion": return step === "photo" ? "I couldn't make sense of that photo. Try again." : "The pick came back garbled. Try again.";
     default: return "Something went wrong reaching Claude. Try again.";
   }
@@ -353,6 +398,7 @@ function renderTonight() {
         if (on && state.people.size === 1) return;
         on ? state.people.delete(m.name) : state.people.add(m.name);
         keepFocus(renderTonight); changed();
+        if (!$("step-ingredients").hidden) keepFocus(renderChips);
       },
     }, m.name, notes.length ? el("small", {}, ` · ${notes.join(", ")}`) : null);
   }));
@@ -360,6 +406,9 @@ function renderTonight() {
     type: "button", class: "tog", "aria-pressed": String(state.time === t), "data-fk": `t-${t}`,
     onclick: () => { state.time = t; keepFocus(renderTonight); changed(); },
   }, `${t} min`)));
+  const al = allergiesOf(tonightMembers());
+  $("allergy-line").textContent = al.length ? `Allergies tonight: ${allergyWho(tonightMembers())}` : "No allergies at the table tonight";
+  $("allergy-line").classList.toggle("none", !al.length);
   $("shopmode").replaceChildren(...[[false, "No time to shop"], [true, "Happy to pop to the shops"]].map(([v, label]) => el("button", {
     type: "button", class: "tog", "aria-pressed": String(state.canShop === v), "data-fk": `sm-${v}`,
     onclick: () => { state.canShop = v; keepFocus(renderTonight); changed(); },
@@ -438,17 +487,19 @@ $("photo").addEventListener("change", async (e) => {
 
 // ---------- step 2: ingredients ----------
 function renderChips() {
-  $("chips").replaceChildren(...state.ingredients.map((it, i) => el("li", { class: `chip${it.unsure ? " unsure" : ""}` },
+  const al = allergiesOf(tonightMembers());
+  $("chips").replaceChildren(...state.ingredients.map((it, i) => { const hit = allergensIn(it.name, al); return el("li", { class: `chip${it.unsure ? " unsure" : ""}${hit.length ? " has-allergen" : ""}` },
     it.unsure
       ? el("button", { type: "button", class: "nm", "data-fk": `c-${it.name}`, "aria-label": `Not sure about ${it.name}. Tap to confirm it`,
           onclick: () => { it.unsure = false; renderChips(); $("chips").querySelector(`[data-fk="${CSS.escape("x-" + it.name)}"]`)?.focus(); } }, it.name)
       : el("span", { class: "nm" }, it.name),
+    hit.length ? el("span", { class: "al" }, `⚠ ${hit.join(", ")}`) : null,
     el("button", { type: "button", class: "x", "data-fk": `x-${it.name}`, "aria-label": `Remove ${it.name}`,
       onclick: () => {
         state.ingredients.splice(i, 1); renderChips(); changed();
         const next = state.ingredients[Math.min(i, state.ingredients.length - 1)];
         (next ? $("chips").querySelector(`[data-fk="${CSS.escape("x-" + next.name)}"]`) : $("add-input")).focus();
-      } }, "×"))));
+      } }, "×")); }));
   if (!state.ingredients.length) $("chips").append(el("li", { class: "muted" }, "Nothing yet. Add what you have."));
   show("ing-hint", state.ingredients.length > 0);
 }
@@ -478,7 +529,8 @@ function rateRow(entry, fkp) {
 // Snapshot of tonight; the code filters for allergies and time before Claude sees anything.
 function context() {
   const members = tonightMembers(), allergies = allergiesOf(members);
-  let safe = LIBRARY.recipes.filter((r) => !r.allergens.some((a) => allergies.includes(a)));
+  // Two checks: the recipe's listed allergens, and its ingredients against allergen keywords (covers allergies the data doesn't list).
+  let safe = LIBRARY.recipes.filter((r) => !r.allergens.some((a) => allergies.includes(a)) && allergensIn(r.key_ingredients.join(" , "), allergies).length === 0);
   const liked = safe.filter((r) => verdict(r.id) !== "nope");
   if (liked.length >= 4) safe = liked;
   let candidates = safe.filter((r) => r.time_mins <= state.time + 5);
@@ -577,7 +629,7 @@ async function runPick() {
     const ids = new Set();
     const choices = [out?.pick, ...(Array.isArray(out?.alternatives) ? out.alternatives : [])]
       .map((c) => cleanChoice(c, job.ctx)).filter((c) => c && !ids.has(c.id) && ids.add(c.id));
-    if (!choices.length) throw { code: "invalid_json" };
+    if (!choices.length) throw { code: "no_safe_pick" };
     if (!job.ctx.canShop) choices.sort((a, b) => buyCount(a) - buyCount(b));
     const [pick, ...alts] = choices;
     state.result = { pick, alternatives: alts.slice(0, 3), key: job.key };
@@ -638,6 +690,7 @@ function renderPick(r) {
   const list = ingredientsAfter(r, active);
   const { have, missing } = splitHave(list);
   const warn = [...new Set(dislikeHits(list.join(" , "), members))];
+  const unsafe = allergensIn(list.join(" , "), allergiesOf(members));
   const cooked = lastCooked(r.id);
   const todayEntry = state.cooked.find((c) => c.recipe_id === r.id && c.day === localDay());
   const cookedToday = !!todayEntry;
@@ -648,6 +701,7 @@ function renderPick(r) {
     el("h2", {}, r.title),
     el("p", { class: "source" }, el("strong", {}, r.writer), `, ${r.book_title}, page ${r.page}`),
     r.why ? el("p", { class: "why" }, el("strong", {}, "Why this? "), r.why) : null,
+    unsafe.length ? el("p", { class: "heads" }, el("strong", {}, "Allergy warning: "), `this now includes ${unsafe.join(", ")}. Undo the swap, or pick another dinner.`) : null,
     warn.length ? el("p", { class: "heads" }, el("strong", {}, "Heads up: "), warn.join(". ") + ". Try a swap below.") : null,
     r.swaps.length ? el("div", { class: "swaps" }, el("h4", {}, "Swaps"),
       el("div", { class: "swap-row" }, r.swaps.map((s, i) => {
@@ -658,6 +712,7 @@ function renderPick(r) {
       }))) : null,
     active.length ? el("div", { class: "changes" }, el("h4", {}, "Your changes"),
       el("ul", {}, active.map((s) => el("li", {}, el("strong", {}, `${s.to}: `), s.how || `Use it in place of ${s.from}.`)))) : null,
+    el("p", { class: "checked" }, members.some((m) => m.allergies.length) ? `✓ Checked for ${allergyWho(members)}` : "✓ No allergies at the table tonight"),
     el("div", { class: "lists" }, box("You have", have, "have"), box("You need", missing, "missing")),
     missing.length ? null : el("p", { class: "tag" }, "Nothing to buy: you can make this tonight."),
     missing.length && !state.canShop ? el("p", { class: "heads" }, `No time to shop? You'd still need ${missing.join(", ")}. Try a swap above, one of the options below, or switch to "Happy to pop to the shops".`) : null,
@@ -945,6 +1000,130 @@ async function askSos(q) {
 }
 $("sos-form").addEventListener("submit", (e) => { e.preventDefault(); askSos($("sos-input").value); });
 renderSosQuick();
+
+// ---------- household: first-run setup and settings ----------
+const ALLERGEN_LIST = Object.keys(KEYWORDS);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const SAMPLE_HOUSEHOLD = HOUSEHOLD;
+let hhCol = null, draft = null, hhApplied = false;
+const cleanList = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().toLowerCase().slice(0, 60));
+function normaliseHousehold(h) {
+  const seen = new Set();
+  const members = (Array.isArray(h?.members) ? h.members : [])
+    .filter((m) => typeof m?.name === "string" && m.name.trim())
+    .map((m) => ({ name: m.name.trim().slice(0, 40), role: m.role === "child" ? "child" : "adult", allergies: [...new Set(cleanList(m.allergies))], dislikes: [...new Set(cleanList(m.dislikes))] }))
+    .filter((m) => !seen.has(m.name.toLowerCase()) && seen.add(m.name.toLowerCase()));
+  if (!members.length) return null;
+  return { kind: "household", members, usual_time_mins: [20, 40, 60].includes(h.usual_time_mins) ? h.usual_time_mins : 40, store_cupboard: [...new Set(cleanList(h.store_cupboard))] };
+}
+function applyHousehold(h) {
+  const before = new Set(HOUSEHOLD.members.map((m) => m.name));
+  HOUSEHOLD = h;
+  const names = h.members.map((m) => m.name);
+  // Keep tonight's choices for people who were already there; new people start as eating.
+  const kept = hhApplied ? names.filter((n) => state.people.has(n) || !before.has(n)) : names;
+  state.people = new Set(kept.length ? kept : names);
+  if (!hhApplied) state.time = h.usual_time_mins;
+  hhApplied = true;
+  renderTonight();
+  if (!$("step-ingredients").hidden) renderChips();
+  changed();
+}
+function showSetup(first) {
+  const h = first ? { members: [{ name: "", role: "adult", allergies: [], dislikes: [] }], usual_time_mins: 40, store_cupboard: SAMPLE_HOUSEHOLD.store_cupboard } : HOUSEHOLD;
+  draft = JSON.parse(JSON.stringify({ members: h.members, usual_time_mins: h.usual_time_mins, store_cupboard: h.store_cupboard }));
+  for (const m of draft.members) {
+    m.other = m.allergies.filter((a) => !ALLERGEN_LIST.includes(a)).join(", ");
+    m.allergies = m.allergies.filter((a) => ALLERGEN_LIST.includes(a));
+    m.dislikeText = m.dislikes.join(", ");
+  }
+  $("setup-title").textContent = first ? "Set up your household" : "Your household";
+  show("setup-cancel", !first); show("setup-sample", first);
+  setStatus("setup-status", "");
+  renderSetup();
+  show("hh-loading", false); show("app-main", false); show("setup");
+  window.scrollTo({ top: 0 });
+}
+function closeSetup() { draft = null; show("setup", false); show("app-main"); }
+function renderSetup() {
+  $("setup-people").replaceChildren(...draft.members.map((m, i) => {
+    const id = `sp${i}`;
+    return el("fieldset", { class: "person" },
+      el("legend", {}, `Person ${i + 1}`),
+      el("div", { class: "prow" }, el("label", { for: `${id}-name` }, "Name"),
+        Object.assign(el("input", { id: `${id}-name`, type: "text", autocomplete: "off", placeholder: "e.g. Alex", "data-fk": `${id}-name` }), { value: m.name, oninput: (e) => { m.name = e.target.value; } })),
+      el("div", { class: "trow", role: "group", "aria-label": `Person ${i + 1}: adult or child` },
+        [["adult", "Adult"], ["child", "Child"]].map(([v, label]) => el("button", { type: "button", class: "tog", "aria-pressed": String(m.role === v), "data-fk": `${id}-${v}`,
+          onclick: () => { m.role = v; keepFocus(renderSetup); } }, label))),
+      el("div", { class: "prow" }, el("span", { class: "flbl", id: `${id}-al` }, "Allergies"),
+        el("div", { class: "checks", role: "group", "aria-labelledby": `${id}-al` }, ALLERGEN_LIST.map((a) => el("label", { class: "check" },
+          Object.assign(el("input", { type: "checkbox" }), { checked: m.allergies.includes(a), onchange: (e) => { m.allergies = e.target.checked ? [...m.allergies, a] : m.allergies.filter((x) => x !== a); } }),
+          cap(a))))),
+      el("div", { class: "prow" }, el("label", { for: `${id}-other` }, "Other allergies (comma-separated)"),
+        Object.assign(el("input", { id: `${id}-other`, type: "text", autocomplete: "off", placeholder: "e.g. kiwi, celery" }), { value: m.other, oninput: (e) => { m.other = e.target.value; } })),
+      el("div", { class: "prow" }, el("label", { for: `${id}-dis` }, "Won't eat (comma-separated)"),
+        Object.assign(el("input", { id: `${id}-dis`, type: "text", autocomplete: "off", placeholder: "e.g. mushrooms, very spicy food" }), { value: m.dislikeText, oninput: (e) => { m.dislikeText = e.target.value; } })),
+      draft.members.length > 1 ? el("button", { type: "button", class: "linkish rm", onclick: () => { draft.members.splice(i, 1); renderSetup(); } }, `Remove ${m.name.trim() || `person ${i + 1}`}`) : null);
+  }));
+  $("setup-cupboard").replaceChildren(...draft.store_cupboard.map((c, i) => el("li", { class: "chip" }, el("span", { class: "nm" }, c),
+    el("button", { type: "button", class: "x", "aria-label": `Remove ${c} from the cupboard`, onclick: () => { draft.store_cupboard.splice(i, 1); renderSetup(); $("setup-cup-input").focus(); } }, "×"))));
+  $("setup-time").replaceChildren(...[20, 40, 60].map((t) => el("button", { type: "button", class: "tog", "aria-pressed": String(draft.usual_time_mins === t), "data-fk": `st-${t}`,
+    onclick: () => { draft.usual_time_mins = t; keepFocus(renderSetup); } }, `${t} min`)));
+}
+async function saveHousehold(h) {
+  if (hhCol) await hhCol.doc("main").set(h);
+  applyHousehold(h);
+}
+$("setup-add-person").addEventListener("click", () => {
+  draft.members.push({ name: "", role: "adult", allergies: [], other: "", dislikes: [], dislikeText: "" });
+  renderSetup();
+  $(`sp${draft.members.length - 1}-name`).focus();
+});
+$("setup-cup-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("setup-cup-input").value.trim().toLowerCase();
+  if (v && !draft.store_cupboard.includes(v)) { draft.store_cupboard.push(v); renderSetup(); }
+  $("setup-cup-input").value = "";
+});
+$("setup-save").addEventListener("click", async () => {
+  const names = draft.members.map((m) => m.name.trim());
+  if (names.some((n) => !n)) return setStatus("setup-status", "Give every person a name, or remove the empty one.", true);
+  if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) return setStatus("setup-status", "Two people have the same name. Give each person a different name.", true);
+  const h = normaliseHousehold({
+    members: draft.members.map((m) => ({ name: m.name, role: m.role, allergies: [...m.allergies, ...String(m.other || "").split(",")], dislikes: String(m.dislikeText || "").split(",") })),
+    usual_time_mins: draft.usual_time_mins, store_cupboard: draft.store_cupboard,
+  });
+  $("setup-save").disabled = true;
+  try { await saveHousehold(h); closeSetup(); }
+  catch { setStatus("setup-status", "Couldn't save your household. Try again.", true); }
+  finally { $("setup-save").disabled = false; }
+});
+$("setup-sample").addEventListener("click", async () => {
+  try { await saveHousehold(normaliseHousehold(SAMPLE_HOUSEHOLD)); closeSetup(); }
+  catch { setStatus("setup-status", "Couldn't save that. Try again.", true); }
+});
+$("setup-cancel").addEventListener("click", closeSetup);
+$("hh-btn").addEventListener("click", () => showSetup(false));
+
+// Load the saved household. First visit: setup. No shared storage: the sample family.
+show("app-main", false); show("hh-loading");
+(async () => {
+  const db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) { show("hh-loading", false); show("app-main"); return; }
+  const col = db.collection("household");
+  let first = true;
+  const fallback = setTimeout(() => { if (first) { first = false; show("hh-loading", false); show("app-main"); } }, 10000);
+  col.onSnapshot((snap) => {
+    hhCol = col;
+    clearTimeout(fallback);
+    const h = normaliseHousehold(snap.docs.map((d) => d.data()).find((d) => d?.kind === "household"));
+    if (h) {
+      applyHousehold(h);
+      if (first) { show("hh-loading", false); if (!draft) show("app-main"); }
+    } else if (first) showSetup(true);
+    first = false;
+  }, () => { clearTimeout(fallback); if (first) { first = false; show("hh-loading", false); show("app-main"); } });
+})();
 
 // ---------- connect to Claude (the viewer's own account) ----------
 show("photo-btn", false);
