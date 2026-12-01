@@ -4,7 +4,16 @@ Take a photo of your fridge and get tonight's dinner, picked from your own cookb
 
 This first version covers one flow: **fridge photo → ingredient list you can correct → one dinner pick plus alternatives, with the book, page and a "why this?" line.**
 
-## Run it
+## Two ways to run it
+
+### On claude.ai (no API key)
+
+`artifact/fridge-to-dinner.html` is the same app as a claude.ai page. It calls Claude through the viewer's own Claude account, so it needs no API key, but each photo and pick uses some of that person's Claude usage. The first time, Claude asks the viewer to let the page use Claude and send it images.
+
+After changing `data/`, `allergens.js` or `artifact/template.html`, rebuild it with `npm run build:artifact` and republish.
+
+### Local server (needs an API key)
+
 
 ```bash
 npm install
