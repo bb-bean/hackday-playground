@@ -1,0 +1,25 @@
+{
+  "name": "fridge-to-dinner",
+  "version": "1.0.0",
+  "description": "Hackday v1: fridge photo to a dinner pick from your own cookbooks",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bb-bean/hackday-playground.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/bb-bean/hackday-playground/issues"
+  },
+  "homepage": "https://github.com/bb-bean/hackday-playground#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module"
+}

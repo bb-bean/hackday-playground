@@ -1,0 +1,34 @@
+# Fridge to Dinner: hackday v1
+
+Take a photo of your fridge and get tonight's dinner, picked from your own cookbooks.
+
+This first version covers one flow: **fridge photo → ingredient list you can correct → one dinner pick plus alternatives, with the book, page and a "why this?" line.**
+
+## Run it
+
+```bash
+npm install
+export ANTHROPIC_API_KEY=sk-ant-...   # your Claude API key
+npm start                            # http://localhost:3000
+```
+
+Open it on a phone on the same network (`http://<your-laptop-ip>:3000`) to use the camera.
+
+## How it works
+
+| Step | Where | What happens |
+|---|---|---|
+| Photo | `public/app.js` | The photo is shrunk in the browser and sent to `/api/ingredients` |
+| See | `server.js` `readFridge` | Claude (vision) returns ingredients as JSON, each marked high or low confidence |
+| Correct | `public/app.js` | You remove misread items or add missing ones |
+| Pick | `server.js` `pickDinner` | Claude chooses 1 pick and 2–3 alternatives from the recipe index, using the household profile, the store cupboard and tonight's time |
+| Allergy check | `server.js` `isSafe` | Recipes containing a household allergen are removed **before** Claude sees the list, and any id Claude returns is checked against the safe list **after** |
+
+## Data (all sample data)
+
+- `data/household.json`: a fixed family of four (one nut allergy, one person who won't eat mushrooms), a 60-minute weeknight and the store cupboard.
+- `data/recipes.json`: about 30 recipes from 8 books (Rukmini Iyer's Roasting Tin books, Nigel Slater's *Real Fast Food*, *Nigella Express*, Jamie Oliver's *Cook Your Way to the Good Life* and *Ottolenghi SIMPLE*). **Titles and page numbers are made up for the demo** and have not been checked against the books. Each recipe lists its allergens, which drive the hard filter.
+
+## Not in v1
+
+Swaps (chicken to tofu), the shopping list, tablet cook mode, voice, feedback, cookbook spine and index-page scanning, and cupboard check-ins.

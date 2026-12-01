@@ -1,0 +1,54 @@
+{
+  "_note": "SAMPLE DATA for the hackday demo. Recipe titles and page numbers are made up and have not been checked against the real books.",
+  "books": [
+    { "id": "roasting-tin", "title": "The Roasting Tin", "writer": "Rukmini Iyer" },
+    { "id": "green-roasting-tin", "title": "The Green Roasting Tin", "writer": "Rukmini Iyer" },
+    { "id": "quick-roasting-tin", "title": "The Quick Roasting Tin", "writer": "Rukmini Iyer" },
+    { "id": "roasting-tin-world", "title": "The Roasting Tin Around the World", "writer": "Rukmini Iyer" },
+    { "id": "real-fast-food", "title": "Real Fast Food", "writer": "Nigel Slater" },
+    { "id": "nigella-express", "title": "Nigella Express", "writer": "Nigella Lawson" },
+    { "id": "good-life", "title": "Cook Your Way to the Good Life", "writer": "Jamie Oliver" },
+    { "id": "simple", "title": "Ottolenghi SIMPLE", "writer": "Yotam Ottolenghi" }
+  ],
+  "recipes": [
+    { "id": "rt-01", "book": "roasting-tin", "page": 34, "title": "Lemon and garlic chicken thighs with new potatoes", "time_mins": 50, "key_ingredients": ["chicken thighs", "new potatoes", "lemon", "garlic", "thyme"], "allergens": [] },
+    { "id": "rt-02", "book": "roasting-tin", "page": 58, "title": "Sausages with red onions, peppers and fennel seeds", "time_mins": 45, "key_ingredients": ["sausages", "red onions", "peppers", "fennel seeds"], "allergens": ["gluten"] },
+    { "id": "rt-03", "book": "roasting-tin", "page": 92, "title": "Salmon with chilli, ginger and greens", "time_mins": 25, "key_ingredients": ["salmon fillets", "ginger", "chilli", "pak choi", "soy sauce"], "allergens": ["fish", "soy"] },
+    { "id": "rt-04", "book": "roasting-tin", "page": 120, "title": "Pesto chicken with cherry tomatoes and mozzarella", "time_mins": 35, "key_ingredients": ["chicken breasts", "pesto", "cherry tomatoes", "mozzarella"], "allergens": ["nuts", "dairy"] },
+
+    { "id": "grt-01", "book": "green-roasting-tin", "page": 26, "title": "Roast squash, feta and spinach with chickpeas", "time_mins": 45, "key_ingredients": ["butternut squash", "feta", "spinach", "chickpeas"], "allergens": ["dairy"] },
+    { "id": "grt-02", "book": "green-roasting-tin", "page": 64, "title": "Mushroom, leek and thyme gratin", "time_mins": 55, "key_ingredients": ["mushrooms", "leeks", "cream", "thyme", "gruyère"], "allergens": ["dairy"] },
+    { "id": "grt-03", "book": "green-roasting-tin", "page": 88, "title": "Tofu, broccoli and sesame traybake", "time_mins": 35, "key_ingredients": ["firm tofu", "broccoli", "sesame seeds", "soy sauce", "honey"], "allergens": ["soy", "sesame"] },
+    { "id": "grt-04", "book": "green-roasting-tin", "page": 142, "title": "Halloumi with peppers, courgettes and harissa", "time_mins": 40, "key_ingredients": ["halloumi", "peppers", "courgettes", "harissa"], "allergens": ["dairy"] },
+
+    { "id": "qrt-01", "book": "quick-roasting-tin", "page": 22, "title": "Spinach, ricotta and tomato pasta bake", "time_mins": 30, "key_ingredients": ["pasta", "spinach", "ricotta", "cherry tomatoes", "parmesan"], "allergens": ["gluten", "dairy"] },
+    { "id": "qrt-02", "book": "quick-roasting-tin", "page": 48, "title": "Cod with chorizo, butter beans and spinach", "time_mins": 25, "key_ingredients": ["cod", "chorizo", "butter beans", "spinach"], "allergens": ["fish"] },
+    { "id": "qrt-03", "book": "quick-roasting-tin", "page": 76, "title": "Chicken fajita traybake", "time_mins": 30, "key_ingredients": ["chicken breasts", "peppers", "red onions", "tortillas", "soured cream"], "allergens": ["gluten", "dairy"] },
+    { "id": "qrt-04", "book": "quick-roasting-tin", "page": 104, "title": "Gnocchi with sausage, kale and cherry tomatoes", "time_mins": 30, "key_ingredients": ["gnocchi", "sausages", "kale", "cherry tomatoes"], "allergens": ["gluten"] },
+
+    { "id": "rtw-01", "book": "roasting-tin-world", "page": 40, "title": "Chicken shawarma with yoghurt and flatbreads", "time_mins": 45, "key_ingredients": ["chicken thighs", "yoghurt", "cumin", "flatbreads", "cucumber"], "allergens": ["dairy", "gluten"] },
+    { "id": "rtw-02", "book": "roasting-tin-world", "page": 96, "title": "Thai green salmon with green beans", "time_mins": 30, "key_ingredients": ["salmon fillets", "green curry paste", "coconut milk", "green beans"], "allergens": ["fish"] },
+    { "id": "rtw-03", "book": "roasting-tin-world", "page": 150, "title": "Satay chicken with peanut sauce and cucumber", "time_mins": 35, "key_ingredients": ["chicken thighs", "peanut butter", "soy sauce", "lime", "cucumber"], "allergens": ["nuts", "soy"] },
+
+    { "id": "rff-01", "book": "real-fast-food", "page": 31, "title": "Spaghetti with garlic, chilli and parsley", "time_mins": 15, "key_ingredients": ["spaghetti", "garlic", "chilli", "parsley", "olive oil"], "allergens": ["gluten"] },
+    { "id": "rff-02", "book": "real-fast-food", "page": 74, "title": "Eggs baked with spinach and cream", "time_mins": 20, "key_ingredients": ["eggs", "spinach", "double cream", "nutmeg"], "allergens": ["eggs", "dairy"] },
+    { "id": "rff-03", "book": "real-fast-food", "page": 118, "title": "Pork chops with mustard and cream", "time_mins": 25, "key_ingredients": ["pork chops", "dijon mustard", "double cream"], "allergens": ["dairy", "mustard"] },
+    { "id": "rff-04", "book": "real-fast-food", "page": 162, "title": "Mushrooms on toast with tarragon", "time_mins": 15, "key_ingredients": ["mushrooms", "bread", "butter", "tarragon"], "allergens": ["gluten", "dairy"] },
+
+    { "id": "nx-01", "book": "nigella-express", "page": 18, "title": "Chicken with chorizo and peppers", "time_mins": 40, "key_ingredients": ["chicken thighs", "chorizo", "peppers", "red onions"], "allergens": [] },
+    { "id": "nx-02", "book": "nigella-express", "page": 52, "title": "Linguine with lemon, garlic and prawns", "time_mins": 20, "key_ingredients": ["linguine", "prawns", "lemon", "garlic", "chilli"], "allergens": ["gluten", "shellfish"] },
+    { "id": "nx-03", "book": "nigella-express", "page": 98, "title": "Golden chicken nuggets with sweetcorn", "time_mins": 25, "key_ingredients": ["chicken breasts", "breadcrumbs", "eggs", "sweetcorn"], "allergens": ["gluten", "eggs"] },
+    { "id": "nx-04", "book": "nigella-express", "page": 140, "title": "Pasta with pesto, potatoes and green beans", "time_mins": 25, "key_ingredients": ["pasta", "pesto", "potatoes", "green beans"], "allergens": ["gluten", "nuts", "dairy"] },
+
+    { "id": "gl-01", "book": "good-life", "page": 44, "title": "Veg-packed chicken and rice one-pot", "time_mins": 40, "key_ingredients": ["chicken thighs", "rice", "peppers", "peas", "spinach"], "allergens": [] },
+    { "id": "gl-02", "book": "good-life", "page": 86, "title": "Speedy salmon with herby new potatoes and greens", "time_mins": 30, "key_ingredients": ["salmon fillets", "new potatoes", "broccoli", "mint", "lemon"], "allergens": ["fish"] },
+    { "id": "gl-03", "book": "good-life", "page": 132, "title": "Sweet potato and black bean chilli", "time_mins": 45, "key_ingredients": ["sweet potatoes", "black beans", "tinned tomatoes", "peppers", "cumin"], "allergens": [] },
+    { "id": "gl-04", "book": "good-life", "page": 178, "title": "Turkey meatballs in tomato sauce with spaghetti", "time_mins": 40, "key_ingredients": ["turkey mince", "spaghetti", "tinned tomatoes", "basil", "parmesan"], "allergens": ["gluten", "dairy"] },
+
+    { "id": "sm-01", "book": "simple", "page": 60, "title": "Roasted cauliflower with yoghurt and herbs", "time_mins": 40, "key_ingredients": ["cauliflower", "yoghurt", "coriander", "lemon"], "allergens": ["dairy"] },
+    { "id": "sm-02", "book": "simple", "page": 112, "title": "Braised eggs with leek and za'atar", "time_mins": 30, "key_ingredients": ["eggs", "leeks", "spinach", "feta", "za'atar"], "allergens": ["eggs", "dairy", "sesame"] },
+    { "id": "sm-03", "book": "simple", "page": 168, "title": "Pasta with yoghurt, peas and chilli", "time_mins": 25, "key_ingredients": ["pasta", "yoghurt", "peas", "chilli", "pine nuts"], "allergens": ["gluten", "dairy", "nuts"] },
+    { "id": "sm-04", "book": "simple", "page": 214, "title": "Chicken with miso, ginger and lime", "time_mins": 45, "key_ingredients": ["chicken thighs", "miso", "ginger", "lime", "spring onions"], "allergens": ["soy"] },
+    { "id": "sm-05", "book": "simple", "page": 246, "title": "Lemony salmon with cherry tomatoes and spinach", "time_mins": 25, "key_ingredients": ["salmon fillets", "cherry tomatoes", "spinach", "lemon", "dill"], "allergens": ["fish"] }
+  ]
+}

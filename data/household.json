@@ -1,0 +1,15 @@
+{
+  "name": "The sample family",
+  "members": [
+    { "name": "Alex", "role": "adult", "allergies": [], "dislikes": [] },
+    { "name": "Sam", "role": "adult", "allergies": [], "dislikes": ["mushrooms"] },
+    { "name": "Maya", "role": "child", "age": 9, "allergies": ["nuts"], "dislikes": [] },
+    { "name": "Leo", "role": "child", "age": 6, "allergies": [], "dislikes": ["very spicy food"] }
+  ],
+  "usual_time_mins": 60,
+  "store_cupboard": [
+    "olive oil", "vegetable oil", "salt", "black pepper", "rice", "pasta", "plain flour",
+    "tinned tomatoes", "tinned chickpeas", "chicken stock cubes", "soy sauce", "honey",
+    "garlic", "onions", "cumin", "smoked paprika", "chilli flakes", "dried oregano"
+  ]
+}

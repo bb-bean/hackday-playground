@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fridge to Dinner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Fridge to Dinner</h1>
+    <p id="household" class="household">Loading your household…</p>
+  </header>
+
+  <main>
+    <!-- Step 1: photo -->
+    <section id="step-photo" class="step">
+      <h2>What's in the fridge?</h2>
+      <p class="muted">Open the fridge and take one photo.</p>
+      <label class="big-button">
+        <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+        Take a fridge photo
+      </label>
+      <img id="preview" class="preview" alt="Your fridge photo" hidden>
+      <p id="photo-status" class="status" hidden></p>
+    </section>
+
+    <!-- Step 2: ingredients -->
+    <section id="step-ingredients" class="step" hidden>
+      <h2>Here's what I found</h2>
+      <p class="muted">Tap to remove anything I misread. Items marked <span class="unsure-dot"></span> I wasn't sure about.</p>
+      <ul id="chips" class="chips"></ul>
+      <form id="add-form" class="add-form">
+        <input id="add-input" type="text" placeholder="Add something I missed" autocomplete="off">
+        <button type="submit">Add</button>
+      </form>
+      <button id="pick-btn" class="big-button">Pick tonight's dinner</button>
+      <p id="pick-status" class="status" hidden></p>
+    </section>
+
+    <!-- Step 3: result -->
+    <section id="step-result" class="step" hidden>
+      <h2>Tonight</h2>
+      <article id="pick" class="card"></article>
+      <h3 id="alt-heading">Or try</h3>
+      <div id="alternatives" class="alts"></div>
+      <button id="restart" class="link-button">Start again with a new photo</button>
+    </section>
+
+    <p class="sample-note">Demo data: the recipe titles and page numbers are made up and not checked against the books.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
