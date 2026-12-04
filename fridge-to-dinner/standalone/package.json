@@ -1,0 +1,17 @@
+{
+  "name": "fridge-to-dinner-standalone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs the Fridge to Dinner prototype outside Claude, using the Anthropic API.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  }
+}

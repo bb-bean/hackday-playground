@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kitchen SOS, Herb Garden</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 920px; box-sizing: border-box; padding: 24px 18px; background: #EAF6E4; color: #14361F; font-family: Nunito, system-ui, sans-serif; font-weight: 500; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <h1 style="margin: 0; font-size: 28px; line-height: 1.05; font-weight: 900; letter-spacing: -0.01em">Fridge to Dinner</h1>
+    <div aria-hidden="true" style="display: flex; gap: 4px">
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: #FF9E7A"></span>
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: #FFE066"></span>
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: #8FD9A8"></span>
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: #9CCBFF"></span>
+    </div>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 2px solid #C8E2BE">
+    <h2 style="margin: 0; font-size: 19px; font-weight: 900">Kitchen SOS</h2>
+    <p style="margin: 0; color: #46604D">Missing something, or stuck halfway through? Ask, and I'll use what's in your fridge and cupboard.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <button type="button" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; text-align: left; border: 2px solid #C8E2BE; background: #FFFFFF; color: #14361F">I don't have any crème fraîche</button>
+      <button type="button" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; text-align: left; border: 2px solid #C8E2BE; background: #FFFFFF; color: #14361F">How do I make buttermilk with yoghurt?</button>
+      <button type="button" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; text-align: left; border: 2px solid #C8E2BE; background: #FFFFFF; color: #14361F">I'm out of eggs</button>
+      <button type="button" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; text-align: left; border: 2px solid #C8E2BE; background: #FFFFFF; color: #14361F">How can I make it less spicy?</button>
+    </div>
+    <form style="display: flex; gap: 8px; margin: 0">
+      <label for="sos-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Ask a cooking question</label>
+      <input id="sos-q" type="text" value="How do I make buttermilk with yoghurt?" style="flex: 1; min-width: 0; padding: 10px 12px; font: inherit; font-size: 15px; border: 1px solid #C8E2BE; border-radius: 10px; background: #FFFFFF; color: #14361F">
+      <button type="submit" style="padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 800; border: 2px solid #1F7A4D; background: #1F7A4D; color: #FFFFFF">Ask</button>
+    </form>
+  </section>
+
+  <article style="padding: 18px; background: #FFFFFF; border: 1px solid #C8E2BE; border-radius: 18px; box-shadow: 0 10px 26px rgba(31,122,77,0.12); display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 17px; font-weight: 900">
+      <span style="flex: none; padding: 1px 8px; border-radius: 8px; background: #FF9E7A; color: #14361F; font-size: 12px; font-weight: 900; letter-spacing: 0.04em">SOS</span>
+      <span>How do I make buttermilk with yoghurt?</span>
+    </p>
+    <p style="margin: 0; font-size: 16px">Thin your yoghurt with milk and a squeeze of lemon. It works just like buttermilk in batters and marinades.</p>
+    <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px">
+      <li>Spoon 150g natural yoghurt into a jug.</li>
+      <li>Stir in 100ml milk until it pours like single cream.</li>
+      <li>Add 1 tsp lemon juice and leave for 5 minutes.</li>
+    </ol>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="padding: 10px 12px; border-radius: 12px; background: #E3F4DA">
+        <h4 style="margin: 0 0 4px; font-size: 13px; font-weight: 800; color: #46604D">You have</h4>
+        <ul style="list-style: none; margin: 0; padding: 0; font-weight: 800; font-size: 14px">
+          <li><span aria-hidden="true" style="color: #1F7A4D">✓ </span>yoghurt</li>
+          <li><span aria-hidden="true" style="color: #1F7A4D">✓ </span>lemon</li>
+        </ul>
+      </div>
+      <div style="padding: 10px 12px; border-radius: 12px; background: #FCEADF">
+        <h4 style="margin: 0 0 4px; font-size: 13px; font-weight: 800; color: #46604D">You need</h4>
+        <ul style="list-style: none; margin: 0; padding: 0; font-weight: 800; font-size: 14px; color: #A63F16">
+          <li>+ milk</li>
+        </ul>
+      </div>
+    </div>
+    <button type="button" style="min-height: 46px; padding: 12px; border-radius: 14px; font: inherit; font-weight: 900; font-size: 15px; border: 2px solid #14361F; background: transparent; color: #14361F">Add 1 to shopping list</button>
+  </article>
+
+  <article style="padding: 16px 18px; background: #FFFFFF; border: 1px solid #C8E2BE; border-radius: 18px; display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 17px; font-weight: 900">
+      <span style="flex: none; padding: 1px 8px; border-radius: 8px; background: #FF9E7A; color: #14361F; font-size: 12px; font-weight: 900; letter-spacing: 0.04em">SOS</span>
+      <span>Can I use almond milk instead?</span>
+    </p>
+    <p style="margin: 0; padding: 10px 12px; border: 1px solid #A63F16; background: #FCEADF; border-radius: 10px">Careful: this mentions nuts (Maya). Don't use it for anyone with that allergy.</p>
+    <p style="margin: 0; font-size: 16px">Use oat milk instead. It thins the yoghurt just as well and is safe for Maya.</p>
+  </article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
